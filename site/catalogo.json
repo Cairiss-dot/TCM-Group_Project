@@ -1,0 +1,8 @@
+[
+  { "id": "T1", "titulo": "Apresentação com diapositivos", "tipo": "T1", "tipoNome": "o mais simples: 18 vezes menos exigente do que o típico", "fps": 60, "duracao": "1 min", "manifesto": "media/T1/manifest.mpd", "origem": "Kylaix, apresentação sobre a Wikibooks russa, Wikimedia Commons (CC BY-SA 4.0)" },
+  { "id": "T2", "titulo": "Sintel", "tipo": "T2", "tipoNome": "normal: o minuto mais próximo do típico", "fps": 24, "duracao": "1 min", "manifesto": "media/T2/manifest.mpd", "origem": "Blender Foundation, Sintel (CC BY 3.0)" },
+  { "id": "T3", "titulo": "Tears of Steel: a batalha", "tipo": "T3", "tipoNome": "muito movimento: 5 vezes o típico", "fps": 24, "duracao": "1 min", "manifesto": "media/T3/manifest.mpd", "origem": "Blender Foundation, Tears of Steel (CC BY 3.0)" },
+  { "id": "T4", "titulo": "Hunters: trailer da 2.ª temporada", "tipo": "T4", "tipoNome": "muitos cortes: 45 por minuto, 7,5 vezes o típico", "fps": 24, "duracao": "1 min", "manifesto": "media/T4/manifest.mpd", "origem": "Prime Video, via Wikimedia Commons (CC BY 3.0)" },
+  { "id": "T5", "titulo": "Cascata de Kaneyama", "tipo": "T5", "tipoNome": "o mais complexo: 4,6 vezes mais exigente do que o típico", "fps": 60, "duracao": "1 min (30 s repetidos)", "manifesto": "media/T5/manifest.mpd", "origem": "Wikimedia Commons (CC BY-SA 4.0)" },
+  { "id": "T6", "titulo": "Caminandes: Gran Dillama", "tipo": "T6", "tipoNome": "animação de cores lisas", "fps": 24, "duracao": "1 min", "manifesto": "media/T6/manifest.mpd", "origem": "Blender Foundation, Caminandes (CC BY 3.0)" }
+]

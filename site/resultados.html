@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nunca Parar: resultados dos testes</title>
+  <link rel="stylesheet" href="css/estilo.css?v=23">
+</head>
+<body>
+
+  <header class="cabecalho">
+    <div class="cabecalho__interior">
+      <a class="logotipo" href="index.html">Nunca Parar</a>
+      <a class="voltar" href="index.html">Player</a>
+      <a class="voltar ativo" href="resultados.html">Resultados</a>
+    </div>
+  </header>
+
+  <main class="resultados">
+
+    <section class="resultados__topo">
+      <div>
+        <h1>Resultados dos testes</h1>
+        <p class="informacao__meta">Cada linha é uma sessão de teste: um vídeo, um cenário de utilização e um perfil de rede simulado. Os valores abaixo são de exemplo.</p>
+      </div>
+      <div class="filtros">
+        <label>Cenário
+          <select id="filtro-cenario">
+            <option value="">Todos</option>
+            <option value="C1">C1, aula no comboio</option>
+            <option value="C2">C2, poucos dados</option>
+            <option value="C3">C3, telemóvel antigo</option>
+            <option value="C4">C4, fibra em casa</option>
+            <option value="C5">C5, do Wi-Fi para o 4G</option>
+          </select>
+        </label>
+        <label>Tipo de vídeo
+          <select id="filtro-tipo">
+            <option value="">Todos</option>
+            <option value="T1">T1, simples</option>
+            <option value="T2">T2, normal</option>
+            <option value="T3">T3, muito movimento</option>
+            <option value="T4">T4, muitos cortes</option>
+            <option value="T5">T5, difícil de comprimir</option>
+            <option value="T6">T6, animação 2D</option>
+          </select>
+        </label>
+        <label>Rede
+          <select id="filtro-rede">
+            <option value="">Todas</option>
+            <option value="R1">Fibra em casa</option>
+            <option value="R2">4G bom</option>
+            <option value="R3">4G fraco</option>
+            <option value="R4">3G na rua</option>
+            <option value="R5">Túnel</option>
+            <option value="R6">Oscilante</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="resumo" aria-label="Resumo">
+      <div class="valor"><span class="valor__rotulo">Sessões</span><span class="valor__numero" id="r-sessoes">4</span></div>
+      <div class="valor"><span class="valor__rotulo">Arranque médio</span><span class="valor__numero" id="r-arranque">1,8 s</span></div>
+      <div class="valor"><span class="valor__rotulo">Paragens no total</span><span class="valor__numero" id="r-paragens">3</span></div>
+      <div class="valor"><span class="valor__rotulo">Bitrate médio</span><span class="valor__numero" id="r-bitrate">2,1 Mbit/s</span></div>
+    </section>
+
+    <section class="tabela-sessoes">
+      <h2 class="compressao__titulo">Sessões</h2>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th><th>Vídeo</th><th>Tipo</th><th>Cenário</th><th>Rede</th>
+              <th class="n">Arranque</th><th class="n">Paragens</th><th class="n">Tempo parado</th>
+              <th class="n">Mudanças</th><th class="n">Bitrate médio</th><th>Degrau mais usado</th>
+            </tr>
+          </thead>
+          <tbody id="linhas">
+            <tr><td>02/12</td><td>Big Buck Bunny</td><td>T2 normal</td><td>C4</td><td>Fibra em casa</td><td class="n">0,9 s</td><td class="n">0</td><td class="n">0 s</td><td class="n">2</td><td class="n">5,2 Mbit/s</td><td>1080p</td></tr>
+            <tr><td>02/12</td><td>Crowd Run</td><td>T3 movimento</td><td>C1</td><td>3G na rua</td><td class="n">3,4 s</td><td class="n">2</td><td class="n">4,1 s</td><td class="n">9</td><td class="n">0,48 Mbit/s</td><td>360p</td></tr>
+            <tr><td>03/12</td><td>Tears of Steel</td><td>T4 cortes</td><td>C5</td><td>Oscilante</td><td class="n">1,8 s</td><td class="n">1</td><td class="n">1,2 s</td><td class="n">6</td><td class="n">1,9 Mbit/s</td><td>720p</td></tr>
+            <tr><td>03/12</td><td>Aula gravada</td><td>T1 simples</td><td>C2</td><td>4G fraco</td><td class="n">1,1 s</td><td class="n">0</td><td class="n">0 s</td><td class="n">1</td><td class="n">0,65 Mbit/s</td><td>480p</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="comparacao">
+      <h2 class="compressao__titulo">Bitrate médio por tipo de vídeo, na mesma rede</h2>
+      <p class="informacao__meta">Mostra quanto cada tipo de conteúdo pesa: um vídeo com muito movimento precisa de mais bits para a mesma qualidade.</p>
+      <div class="barras" id="barras">
+        <div class="barra"><span>T1 simples</span><i style="--v: 25%"></i><b>0,65</b></div>
+        <div class="barra"><span>T2 normal</span><i style="--v: 45%"></i><b>1,2</b></div>
+        <div class="barra"><span>T3 movimento</span><i style="--v: 90%"></i><b>2,4</b></div>
+        <div class="barra"><span>T4 cortes</span><i style="--v: 70%"></i><b>1,9</b></div>
+      </div>
+      <p class="informacao__meta">Mbit/s, valores de exemplo.</p>
+    </section>
+
+  </main>
+
+</body>
+</html>

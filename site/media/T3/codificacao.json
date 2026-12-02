@@ -1,0 +1,14 @@
+{
+  "original": "originais/T1-T3-tears-of-steel-4k.mov",
+  "inicio_s": 440,
+  "duracao_s": 60,
+  "repeticoes": 0,
+  "enquadramento": "proporção original",
+  "fps": 24.000,
+  "crf": 23,
+  "idr_s": 2,
+  "segmento_s": 6,
+  "imagens_b": 3,
+  "alturas": [240,360,480,720,1080],
+  "tetos_kbps": [140,400,800,1600,4500]
+}

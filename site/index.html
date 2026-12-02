@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nunca Parar</title>
+  <link rel="stylesheet" href="css/estilo.css?v=23">
+</head>
+<body>
+
+  <header class="cabecalho">
+    <div class="cabecalho__interior">
+      <a class="logotipo" href="#catalogo">Nunca Parar</a>
+      <a class="voltar" href="#catalogo">Catálogo</a>
+      <a class="voltar" href="resultados.html">Resultados</a>
+      <div class="cabecalho__acoes">
+        <span class="indicador-rede" data-estado="boa" id="indicador-rede">Rede: boa</span>
+        <label class="interruptor">
+          <input type="checkbox" id="modo-poupanca">
+          <span>Poupança</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="pagina">
+    <div class="coluna-principal">
+
+    <section class="leitor" aria-label="Leitor de vídeo">
+      <div class="leitor__video">
+        <video id="video" playsinline></video>
+        <div class="leitor__vazio" id="video-vazio">Vídeo 16:9</div>
+
+        <div class="aviso" id="aviso" role="status" hidden>
+          <span class="aviso__ponto" aria-hidden="true"></span>
+          <p class="aviso__texto" id="aviso-texto">A tua rede está fraca. Baixámos a qualidade para não parar.</p>
+          <button class="aviso__fechar" id="aviso-fechar" aria-label="Fechar aviso">×</button>
+        </div>
+
+        <div class="controlos">
+          <button class="botao" id="botao-reproduzir" aria-label="Reproduzir">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>
+          </button>
+          <input class="progresso" id="progresso" type="range" min="0" max="1000" value="0" step="1" aria-label="Progresso do vídeo">
+          <span class="tempo" id="tempo">00:00 / 00:00</span>
+          <div class="som">
+            <button class="botao" id="botao-volume" aria-label="Desligar o som">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+            </button>
+            <input class="volume" id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+          </div>
+          <label class="qualidade">
+            <span class="sr">Qualidade</span>
+            <select id="qualidade">
+              <option value="auto">Auto</option>
+            </select>
+          </label>
+          <button class="botao" id="botao-painel" aria-label="Mostrar ou esconder o painel de estado" aria-controls="painel" aria-expanded="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h4V9H4v10zm6 0h4V5h-4v14zm6 0h4v-7h-4v7z"/></svg>
+          </button>
+          <button class="botao" id="botao-ecra" aria-label="Ecrã inteiro">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 4v-4h2v6h-6v-2h4z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="informacao">
+      <h1 class="informacao__titulo" id="titulo">Escolhe um vídeo do catálogo</h1>
+      <p class="informacao__meta" id="meta">Os vídeos estão comprimidos em vários degraus de qualidade.</p>
+    </section>
+
+    <section class="compressao" aria-label="Quanto foi comprimido">
+      <h2 class="compressao__titulo">Quanto foi comprimido</h2>
+      <div class="compressao__valores">
+        <div class="valor"><span class="valor__rotulo">Sem compressão</span><span class="valor__numero" id="c-original">sem dados</span></div>
+        <div class="valor"><span class="valor__rotulo">A chegar agora</span><span class="valor__numero" id="c-atual">sem dados</span></div>
+        <div class="valor"><span class="valor__rotulo">Mais pequeno</span><span class="valor__numero" id="c-fator">sem dados</span></div>
+        <div class="valor"><span class="valor__rotulo">Qualidade que fica</span><span class="valor__numero" id="c-qualidade">sem dados</span><span class="valor__extra" id="c-psnr"></span></div>
+      </div>
+      <p class="informacao__meta" id="c-explicacao">VMAF de 0 a 100 (acima de 90 é muito bom) e PSNR em dB, medidos face ao original.</p>
+    </section>
+
+    </div>
+    <div class="coluna-lateral">
+
+    <aside class="painel" id="painel" aria-label="Estado da transmissão">
+      <h2 class="painel__titulo">Estado da transmissão</h2>
+      <dl class="painel__lista">
+        <div><dt>Codec</dt><dd id="p-codec">sem dados</dd></div>
+        <div><dt>Resolução</dt><dd id="p-resolucao">sem dados</dd></div>
+        <div><dt>Bitrate</dt><dd id="p-bitrate">sem dados</dd></div>
+        <div><dt>Qualidade (VMAF)</dt><dd id="p-vmaf">sem dados</dd></div>
+        <div><dt>Débito da rede</dt><dd id="p-debito">sem dados</dd></div>
+        <div><dt>Buffer</dt><dd id="p-buffer">sem dados</dd></div>
+        <div><dt>Modo</dt><dd id="p-modo">Auto (BOLA)</dd></div>
+        <div><dt>Paragens</dt><dd id="p-paragens">0</dd></div>
+      </dl>
+      <figure class="painel__grafico">
+        <figcaption>Últimos 60 s</figcaption>
+        <canvas id="grafico" width="352" height="120" aria-label="Gráfico do bitrate do vídeo e do débito da rede"></canvas>
+      </figure>
+    </aside>
+
+    <section class="seguir" id="catalogo" aria-label="A seguir">
+      <h2 class="seguir__titulo">A seguir</h2>
+      <ul class="seguir__lista" id="lista-catalogo"></ul>
+      <p class="informacao__meta"><a href="resultados.html">Ver os resultados dos testes</a></p>
+    </section>
+    </div>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.mediaplayer.min.js"></script>
+  <script src="js/config.js?v=23"></script>
+  <script src="js/player.js?v=23"></script>
+  <script src="js/painel.js?v=23"></script>
+  <script src="js/avisos.js?v=23"></script>
+  <script src="js/poupanca.js?v=23"></script>
+  <script src="js/catalogo.js?v=23"></script>
+</body>
+</html>

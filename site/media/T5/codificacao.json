@@ -1,0 +1,14 @@
+{
+  "original": "originais/candidatos/cascata.webm",
+  "inicio_s": 0,
+  "duracao_s": 60,
+  "repeticoes": 1,
+  "enquadramento": "corte para 16:9",
+  "fps": 59.940,
+  "crf": 23,
+  "idr_s": 2,
+  "segmento_s": 6,
+  "imagens_b": 3,
+  "alturas": [240,360,480,720,1080],
+  "tetos_kbps": [140,400,800,1600,4500]
+}
