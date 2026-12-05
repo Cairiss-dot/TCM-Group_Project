@@ -19,9 +19,13 @@ const limpar = (s) => {
 
 // Código predefinido da Upstash (API REST do Redis): já existe, apenas é usada.
 // Cada pedido é um comando Redis em JSON: RPUSH junta ao fim da lista, LRANGE lê a lista.
+// Código criado por nós: aceita o prefixo que a Vercel der às variáveis (KV_, UPSTASH_REDIS_, ...),
+// desde que acabem em REST_API_URL ou REST_URL (e o mesmo para o TOKEN), sem ser a de só leitura.
+const variavel = (fim) => Object.entries(process.env)
+  .find(([nome]) => new RegExp(`REST(_API)?_${fim}$`).test(nome) && !/READ_ONLY/.test(nome))?.[1];
 const redis = async (...comando) => {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const chave = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = variavel('URL'), chave = variavel('TOKEN');
+  if (!url || !chave) throw new Error('base de dados por ligar: faltam as variáveis do Upstash no projeto da Vercel');
   const r = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${chave}` }, body: JSON.stringify(comando) });
   if (!r.ok) throw new Error(`Redis respondeu ${r.status}`);
   return (await r.json()).result;
