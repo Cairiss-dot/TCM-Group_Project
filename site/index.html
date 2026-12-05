@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nunca Parar</title>
-  <link rel="stylesheet" href="css/estilo.css?v=23">
+  <link rel="stylesheet" href="css/estilo.css?v=32">
 </head>
 <body>
 
@@ -96,6 +96,18 @@
         <div><dt>Modo</dt><dd id="p-modo">Auto (BOLA)</dd></div>
         <div><dt>Paragens</dt><dd id="p-paragens">0</dd></div>
       </dl>
+      <div class="painel__teste">
+        <label>Camada
+          <select id="camada">
+            <option value="auto">Auto</option>
+            <option value="h264">H.264 & AAC</option>
+            <option value="av1">AV1 & Opus</option>
+            <option value="hevc">HEVC & AAC</option>
+          </select>
+        </label>
+        <label>Rede simulada <select id="rede-simulada"></select></label>
+        <p class="painel__cenario">Cenário <b id="cenario">automático</b></p>
+      </div>
       <figure class="painel__grafico">
         <figcaption>Últimos 60 s</figcaption>
         <canvas id="grafico" width="352" height="120" aria-label="Gráfico do bitrate do vídeo e do débito da rede"></canvas>
@@ -112,11 +124,13 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.mediaplayer.min.js"></script>
-  <script src="js/config.js?v=23"></script>
-  <script src="js/player.js?v=23"></script>
-  <script src="js/painel.js?v=23"></script>
-  <script src="js/avisos.js?v=23"></script>
-  <script src="js/poupanca.js?v=23"></script>
-  <script src="js/catalogo.js?v=23"></script>
+  <script src="js/config.js?v=32"></script>
+  <script src="js/rede.js?v=32"></script>
+  <script src="js/player.js?v=32"></script>
+  <script src="js/painel.js?v=32"></script>
+  <script src="js/avisos.js?v=32"></script>
+  <script src="js/poupanca.js?v=32"></script>
+  <script src="js/metricas.js?v=32"></script>
+  <script src="js/catalogo.js?v=32"></script>
 </body>
 </html>

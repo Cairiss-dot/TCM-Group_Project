@@ -3,15 +3,30 @@
 
 window.CONFIG = {
   catalogo: 'catalogo.json',
+  api: 'api/sessoes',          // base de dados comum das sessões de teste (função da Vercel)
   versaoMedia: 3,              // aumentar quando os vídeos forem codificados de novo (miniaturas em cache)
   estrategiaAbr: 'abrDynamic', // débito no arranque, buffer (BOLA) depois: relatório MS1, ponto 6
+  arranqueKbps: 400,           // o primeiro segment pede-se num degrau baixo, para arrancar depressa (RNF1)
   bitsPorPixel: 12,            // 4:2:0 com 8 bits, para o cartão de compressão (ponto 1)
   painelIntervaloMs: 1000,
   graficoJanelaS: 60,
   avisoDuracaoMs: 5000,
   redeBoaKbps: 3000,           // indicador de rede: abaixo disto é "média"
   redeMediaKbps: 800,          // e abaixo disto é "fraca"
-  poupancaTetoKbps: 450        // modo poupança: o ABR não passa do degrau de 360p
+  poupancaTetoKbps: 450,       // modo poupança: o ABR não passa do degrau de 360p
+  // Camadas de codec (RF2 e RF4): o manifesto de cada uma, na pasta de cada vídeo.
+  camadas: { h264: 'manifest.mpd', av1: 'av1.mpd', hevc: 'hevc.mpd' },
+  soAudioBufferS: 4,           // modo só áudio automático (RF6): com o buffer abaixo disto e débito abaixo do 240p
+  // Rede simulada (sw.js): nome, débito em kbit/s (0 é sem limite) e latência em ms.
+  // O R6 alterna entre os dois débitos a cada oscilacaoS segundos; o R7 é o critério do RF6.
+  redes: {
+    R1: ['Fibra em casa', 0, 5], R2: ['4G bom', 10000, 50], R3: ['4G fraco', 2000, 100],
+    R4: ['3G na rua', 750, 200], R5: ['Túnel', 300, 300], R6: ['Oscilante', [2000, 300], 100],
+    R7: ['Quase sem rede', 100, 400]
+  },
+  oscilacaoS: 20,
+  // Cenários do relatório: não mudam nada na plataforma, são deduzidos sozinhos (js/metricas.js).
+  cenarios: { C1: 'aula no comboio', C2: 'poucos dados', C3: 'telemóvel antigo', C4: 'fibra em casa', C5: 'do Wi-Fi para o 4G' }
 };
 
 // Espaço comum onde as partes do player partilham o que precisam.

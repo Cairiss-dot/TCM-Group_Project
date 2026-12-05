@@ -96,6 +96,11 @@ button, select, input { font: inherit; }
 .painel__lista div { display: flex; justify-content: space-between; align-items: center; min-height: 32px; gap: 12px; }
 .painel__lista dt { color: var(--texto-suave); font-size: 15px; }
 .painel__lista dd { margin: 0; font-family: var(--letra-numeros); font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+.painel__teste { display: grid; gap: 8px; border-top: 1px solid var(--linha); padding-top: 12px; }
+.painel__cenario { margin: 0; display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--texto-suave); }
+.painel__cenario b { color: var(--texto); font-weight: 600; text-align: right; }
+.painel__teste label { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; color: var(--texto-suave); white-space: nowrap; }
+.painel__teste select { height: 32px; min-width: 0; flex: 0 1 60%; border: 1px solid var(--linha); border-radius: 6px; background: var(--superficie); color: var(--texto); padding: 0 8px; }
 .painel__grafico { margin: 0; background: var(--superficie); border: 1px solid var(--linha); border-radius: 4px; padding: 8px; }
 .painel__grafico figcaption { font-size: 13px; color: var(--texto-suave); }
 .painel__grafico canvas { width: 100%; height: auto; display: block; }
@@ -143,6 +148,7 @@ button, select, input { font: inherit; }
 .tabela th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); font-weight: 600; }
 .tabela tr:last-child td { border-bottom: 0; }
 .tabela .n { text-align: right; font-family: var(--letra-numeros); font-variant-numeric: tabular-nums; }
+.botao-texto { font: inherit; color: var(--texto); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 .barras { display: grid; gap: 10px; margin-top: 14px; }
 .barra { display: grid; grid-template-columns: 130px minmax(0, 1fr) 48px; align-items: center; gap: 12px; font-size: 14px; }
 .barra i { display: block; height: 18px; width: var(--v); background: var(--video); border-radius: 3px; }

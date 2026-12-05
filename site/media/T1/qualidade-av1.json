@@ -1,0 +1,1 @@
+[{"altura": 240, "bitrate_kbps": 75, "vmaf": 44.3, "psnr_db": 28.6},{"altura": 360, "bitrate_kbps": 123, "vmaf": 66.9, "psnr_db": 30.3},{"altura": 480, "bitrate_kbps": 189, "vmaf": 78.2, "psnr_db": 32.5},{"altura": 720, "bitrate_kbps": 332, "vmaf": 89.9, "psnr_db": 37.1},{"altura": 1080, "bitrate_kbps": 496, "vmaf": 97.2, "psnr_db": 56.6}]

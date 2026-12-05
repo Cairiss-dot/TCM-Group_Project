@@ -10,40 +10,100 @@
   // Código predefinido do protocolo DASH (dash.js): já existe, apenas é usado.
   // Lê o manifesto, pede os segments por HTTP, gere o buffer e corre o ABR.
   const player = dashjs.MediaPlayer().create();
+  // Código predefinido do dash.js (RequestModifier): o ponto de extensão dos pedidos HTTP.
+  // Código criado por nós: cada pedido leva o perfil da rede simulada (js/rede.js e sw.js).
+  player.extend('RequestModifier', () => ({ modifyRequestHeader: (x) => x, modifyRequestURL: (u) => NP.redeUrl(u) }), true);
   player.initialize(video, null, false);
 
   // Código criado por nós: ABR dinâmico (débito no arranque, BOLA depois), ponto 6 do relatório.
   const abrAutomatico = (ligado) => {
     NP.modoManual = !ligado;
-    player.updateSettings({ streaming: { abr: { ABRStrategy: CONFIG.estrategiaAbr, autoSwitchBitrate: { video: ligado } } } });
+    player.updateSettings({ streaming: { abr: { ABRStrategy: CONFIG.estrategiaAbr, autoSwitchBitrate: { video: ligado },
+      initialBitrate: { video: CONFIG.arranqueKbps } } } });
   };
   abrAutomatico(true);
   Object.assign(NP, { player, video });
 
-  // ===== Carregar um vídeo do catálogo =====
-  // Código criado por nós.
-  NP.carregar = (item) => {
+  // ===== Camada de codec conforme o aparelho (RF4) =====
+  // Código predefinido do browser (Media Capabilities): diz se descodifica um codec por hardware.
+  // Código criado por nós: AV1 por hardware; senão HEVC por hardware; senão H.264.
+  const camada = $('camada');
+  const TIPOS = { h264: 'avc1.640028', av1: 'av01.0.08M.08', hevc: 'hvc1.1.6.L120.90' };
+  const porHardware = (codecs) => navigator.mediaCapabilities?.decodingInfo({ type: 'media-source',
+    video: { contentType: `video/mp4; codecs="${codecs}"`, width: 1920, height: 1080, bitrate: 2e6, framerate: 24 }
+  }).then((r) => r.supported && r.powerEfficient, () => false) ?? Promise.resolve(false);
+  const automatica = Promise.all([porHardware(TIPOS.av1), porHardware(TIPOS.hevc)])
+    .then(([av1, hevc]) => (av1 ? 'av1' : hevc ? 'hevc' : 'h264'));
+  [...camada.options].slice(1).forEach((o) => { o.disabled = !MediaSource.isTypeSupported(`video/mp4; codecs="${TIPOS[o.value]}"`); });
+  automatica.then((c) => { camada.options[0].textContent = `Auto (${camada.querySelector(`[value=${c}]`).textContent})`; });
+
+  // ===== Carregar um vídeo, ou o mesmo noutra camada ou só com áudio =====
+  // Código criado por nós: a troca de manifesto continua no mesmo instante do vídeo.
+  const fonte = () => NP.item.manifesto.replace('manifest.mpd', NP.soAudio ? 'audio.mpd' : CONFIG.camadas[NP.camada]);
+  const abrir = (inicio) => {
+    player.attachSource(fonte(), inicio);
+    document.dispatchEvent(new CustomEvent('np:fonte', { detail: fonte() }));
+  };
+  NP.carregar = async (item) => {
     NP.item = item;
+    NP.soAudio = false;
+    NP.camada = camada.value === 'auto' ? await automatica : camada.value;
+    menu.value = 'auto';
     abrAutomatico(true);
-    player.attachSource(item.manifesto);
+    player.setAutoPlay(false);
+    abrir();
     $('video-vazio').hidden = true;
     $('titulo').textContent = item.titulo;
     $('meta').textContent = `${item.duracao}. Tipo ${item.tipo}: ${item.tipoNome}. Origem: ${item.origem}.`;
     document.dispatchEvent(new CustomEvent('np:carregado', { detail: item }));
   };
+  const recarregar = () => { player.setAutoPlay(!video.paused); abrir(video.currentTime); };
+  camada.addEventListener('change', async () => {
+    NP.camada = camada.value === 'auto' ? await automatica : camada.value;
+    if (NP.item && !NP.soAudio) recarregar();
+  });
 
   // ===== Menu de qualidade =====
   // Código predefinido do dash.js: a lista de degraus e a troca de degrau.
-  // Código criado por nós: o menu com "Auto" e cada degrau (nome pela largura: 426 é o 240p).
+  // Código criado por nós: "Auto", cada degrau (nome pela largura: 426 é o 240p) e "Só áudio".
+  // No modo só áudio não há degraus de vídeo: o menu mantém os da camada de vídeo.
+  const aplicar = () => {
+    abrAutomatico(menu.value === 'auto' || menu.value === 'audio');
+    if (NP.modoManual) player.setQualityFor('video', Number(menu.value), true);
+  };
   player.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, () => {
-    NP.degraus = player.getBitrateInfoListFor('video');
+    const lista = player.getBitrateInfoListFor('video');
+    if (lista.length) NP.degraus = lista;
+    const escolha = menu.value;
     menu.innerHTML = '<option value="auto">Auto</option>' +
-      NP.degraus.map((d, i) => `<option value="${i}">${Math.round(d.width * 9 / 16)}p</option>`).join('');
+      NP.degraus.map((d, i) => `<option value="${i}">${Math.round(d.width * 9 / 16)}p</option>`).join('') +
+      '<option value="audio">Só áudio</option>';
+    menu.value = escolha;
+    if (!menu.value) menu.value = 'auto';
+    aplicar();
     document.dispatchEvent(new Event('np:degraus'));
   });
   menu.addEventListener('change', () => {
-    abrAutomatico(menu.value === 'auto');
-    if (NP.modoManual) player.setQualityFor('video', Number(menu.value), true);
+    const audio = menu.value === 'audio';
+    if (audio === Boolean(NP.soAudio)) return aplicar();
+    NP.soAudio = audio;
+    recarregar();
+  });
+
+  // ===== Modo só áudio automático (RF6) =====
+  // Código criado por nós: em Auto, se o débito nem chega para o degrau mais baixo e o buffer
+  // está a acabar, passa a pedir só o áudio; volta ao vídeo quando o débito der 2,5 vezes esse degrau.
+  // Espera 10 s depois de cada troca, para o débito medido refletir a nova situação.
+  let trocou = 0;
+  document.addEventListener('np:estado', ({ detail: { debito, buffer } }) => {
+    if (menu.value !== 'auto' || !NP.degraus || video.paused || !debito || Date.now() - trocou < 10000) return;
+    const minimo = NP.degraus[0].bitrate / 1000;
+    const sair = NP.soAudio && debito > 2.5 * minimo;
+    if (sair || (!NP.soAudio && debito < minimo && buffer < CONFIG.soAudioBufferS)) {
+      NP.soAudio = !NP.soAudio;
+      trocou = Date.now();
+      recarregar();
+    }
   });
 
   // ===== Reproduzir e pausa =====

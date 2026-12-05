@@ -22,7 +22,7 @@
   const eventos = dashjs.MediaPlayer.events;
   player.on(eventos.PLAYBACK_PLAYING, () => { comecou = true; });
   player.on(eventos.BUFFER_EMPTY, (e) => {
-    if (comecou && e.mediaType === 'video' && !NP.video.seeking) paragens++;
+    if (comecou && e.mediaType === (NP.soAudio ? 'audio' : 'video') && !NP.video.seeking) paragens++;
   });
 
   // ===== Qualidade medida de cada degrau =====
@@ -33,43 +33,52 @@
     if (opcao && q) opcao.textContent = `${nominal(d)}p, VMAF ${Math.round(q.vmaf)}`;
   });
   document.addEventListener('np:degraus', etiquetarMenu);
-  document.addEventListener('np:carregado', (e) => {
-    paragens = 0; comecou = false; historico = []; qualidade = [];
-    fetch(e.detail.manifesto.replace('manifest.mpd', 'qualidade.json'))
+  document.addEventListener('np:carregado', () => { paragens = 0; comecou = false; historico = []; });
+  // Cada camada tem o seu ficheiro: manifest.mpd lê qualidade.json, av1.mpd lê qualidade-av1.json.
+  document.addEventListener('np:fonte', ({ detail: url }) => {
+    qualidade = [];
+    if (url.endsWith('audio.mpd')) return;
+    fetch(url.replace(/(\w+)\.mpd$/, (m, n) => (n === 'manifest' ? 'qualidade.json' : `qualidade-${n}.json`)))
       .then((r) => r.json()).then((dados) => { qualidade = dados; etiquetarMenu(); }).catch(() => {});
   });
 
   // ===== Atualização a cada segundo =====
   // Código predefinido do dash.js: as funções que dão o degrau, o buffer e o débito.
-  // Código criado por nós: o que se mostra e como.
+  // Código criado por nós: o que se mostra e como. No modo só áudio, a comparação é com o
+  // áudio sem compressão (PCM: 48 000 amostras × 16 bits × 2 canais = 1536 kbit/s).
   function atualizar() {
-    const degrau = NP.item && NP.degraus && NP.degraus[player.getQualityFor('video')];
+    if (!NP.item || !NP.degraus) return;
+    const tipo = NP.soAudio ? 'audio' : 'video';
+    const lista = player.getBitrateInfoListFor(tipo);
+    const degrau = lista[player.getQualityFor(tipo)];
     if (!degrau) return;
     const kbps = degrau.bitrate / 1000;
-    const debito = player.getAverageThroughput('video') || 0;
-    const q = qualidadeDe(degrau);
+    const debito = player.getAverageThroughput(tipo) || 0;
+    const buffer = player.getBufferLength(tipo) || 0;
+    const q = !NP.soAudio && qualidadeDe(degrau);
     const audio = nomeCodec(player.getCurrentTrackFor('audio'));
     // Sem compressão: largura × altura × 12 bits × FPS (relatório, ponto 1).
-    const original = degrau.width * degrau.height * CONFIG.bitsPorPixel * NP.item.fps / 1000;
+    const original = NP.soAudio ? 1536 : degrau.width * degrau.height * CONFIG.bitsPorPixel * NP.item.fps / 1000;
+    const nome = NP.soAudio ? 'Só áudio' : `${nominal(degrau)}p`;
 
     const valores = {
-      'p-codec': nomeCodec(player.getCurrentTrackFor('video')) + (audio ? ` & ${audio}` : ''),
-      'p-resolucao': `${nominal(degrau)}p (${degrau.width} × ${degrau.height})`,
+      'p-codec': NP.soAudio ? audio : nomeCodec(player.getCurrentTrackFor('video')) + (audio ? ` & ${audio}` : ''),
+      'p-resolucao': NP.soAudio ? nome : `${nome} (${degrau.width} × ${degrau.height})`,
       'p-bitrate': mbits(kbps),
-      'p-vmaf': q ? `${num(q.vmaf)} de 100` : 'não medida',
+      'p-vmaf': q ? `${num(q.vmaf)} de 100` : NP.soAudio ? 'sem vídeo' : 'não medida',
       'p-debito': debito ? mbits(debito) : 'a medir',
-      'p-buffer': num(player.getBufferLength('video') || 0) + ' s',
+      'p-buffer': num(buffer) + ' s',
       'p-modo': NP.modoManual ? 'Manual' : 'Auto (BOLA)',
       'p-paragens': String(paragens),
       'c-original': mbits(original),
       'c-atual': mbits(kbps),
       'c-fator': `≈ ${num(Math.round(original / kbps), 0)} vezes`,
-      'c-qualidade': q ? `VMAF ${Math.round(q.vmaf)}` : 'não medida',
+      'c-qualidade': q ? `VMAF ${Math.round(q.vmaf)}` : NP.soAudio ? 'Só áudio' : 'não medida',
       'c-psnr': q ? `PSNR ${num(q.psnr_db)} dB` : ''
     };
     for (const id in valores) $(id).textContent = valores[id];
 
-    document.dispatchEvent(new CustomEvent('np:estado', { detail: { debito } }));
+    document.dispatchEvent(new CustomEvent('np:estado', { detail: { debito, buffer, kbps, nome, vmaf: q && q.vmaf } }));
     if (!NP.video.paused) historico = [...historico, { kbps, debito }].slice(-CONFIG.graficoJanelaS);
     desenharGrafico();
   }

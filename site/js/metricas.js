@@ -1,0 +1,105 @@
+// ===== Registo das métricas de cada sessão =====
+// Uma sessão é um vídeo visto num cenário e numa rede. Guarda o arranque, as paragens,
+// as mudanças de qualidade, o bitrate médio e o tempo de reação a uma descida da rede,
+// no próprio browser (localStorage) e na base de dados comum (api/sessoes.js, na Vercel).
+// A página de resultados lê as duas e junta-as.
+
+(function () {
+  const { player, video } = NP;
+  const eventos = dashjs.MediaPlayer.events;
+  const CHAVE = 'np-sessoes';
+  const agora = () => performance.now() / 1000;
+  const r1 = (v) => Math.round(v * 10) / 10;
+  let s = null, t0 = 0, parado = 0, descida = null, kbpsRede = 0;
+
+  // ===== Cenário, deduzido das condições do teste =====
+  // Código criado por nós, por esta ordem:
+  //   Poupança ligada                                  C2, poucos dados
+  //   rede mudou a meio, a começar em R1 ou R2         C5, do Wi-Fi para o 4G
+  //   camada H.264 escolhida à mão (sem AV1 nem HEVC)  C3, telemóvel antigo
+  //   rede R1 ou R2                                    C4, fibra em casa
+  //   as outras (R3 a R7, ou a rede a cair)            C1, aula no comboio
+  const boa = (id) => id === 'R1' || id === 'R2';
+  const cenario = () => {
+    const redes = s.rede.split('>');
+    const id = s.poupanca ? 'C2' : redes.length > 1 && boa(redes[0]) ? 'C5' : s.so_h264 ? 'C3' : boa(redes[0]) ? 'C4' : 'C1';
+    document.getElementById('cenario').textContent = `${id}, ${CONFIG.cenarios[id]}`;
+    return id;
+  };
+
+  // Código criado por nós: abrir e fechar uma sessão.
+  const abrir = () => {
+    const item = NP.item, rede = NP.redeAtual();
+    s = { id: Date.now().toString(36), data: new Date().toISOString(), video: item.id, titulo: item.titulo,
+      tipo: item.tipo, rede: rede.id, camada: NP.camada, so_h264: document.getElementById('camada').value === 'h264',
+      poupanca: Boolean(NP.poupanca),
+      arranque_s: null, paragens: 0, parado_s: 0, mudancas: 0, segundos: 0, soma_kbps: 0, so_audio_s: 0,
+      degraus: {}, vmaf_soma: 0, vmaf_n: 0, reacao_s: null, reacao_ecra_s: null };
+    t0 = agora(); parado = 0; descida = null; kbpsRede = rede.kbps;
+    cenario();
+  };
+  const fechar = () => {
+    if (!s || !s.segundos) return (s = null); // só guarda sessões em que o vídeo chegou a tocar
+    const { segundos, soma_kbps, degraus, vmaf_soma, vmaf_n, so_h264, poupanca, ...resto } = s;
+    const sessao = { ...resto, cenario: cenario(), poupanca, visto_s: segundos, parado_s: r1(resto.parado_s),
+      bitrate_medio_kbps: Math.round(soma_kbps / Math.max(1, segundos)),
+      vmaf_medio: vmaf_n ? r1(vmaf_soma / vmaf_n) : null,
+      degrau_mais_usado: Object.keys(degraus).sort((a, b) => degraus[b] - degraus[a])[0] || null };
+    localStorage.setItem(CHAVE, JSON.stringify([...JSON.parse(localStorage.getItem(CHAVE) || '[]'), sessao]));
+    // Código predefinido do browser (sendBeacon): envia mesmo quando a página está a fechar.
+    // Sem servidor (por exemplo no servidor local), o envio falha e a cópia no browser fica.
+    navigator.sendBeacon(CONFIG.api, new Blob([JSON.stringify(sessao)], { type: 'application/json' }));
+    s = null;
+  };
+  document.addEventListener('np:carregado', () => { fechar(); abrir(); });
+  // Mudar a rede ou a camada antes de o vídeo tocar recomeça a sessão nas novas condições,
+  // para o arranque também ser medido nelas (não é preciso voltar a clicar no vídeo).
+  const recomecar = () => NP.item && (!s || !s.segundos) && NP.carregar(NP.item);
+  document.getElementById('camada').addEventListener('change', recomecar);
+  addEventListener('pagehide', fechar);
+  video.addEventListener('ended', fechar);
+
+  // ===== Arranque e paragens =====
+  // Código predefinido do browser e do dash.js: os eventos play, playing e buffer vazio.
+  // Código criado por nós: o arranque conta da escolha do vídeo até à primeira imagem pronta.
+  // Nos testes: escolher primeiro a rede simulada e só depois o vídeo.
+  video.addEventListener('loadeddata', () => { if (s && s.arranque_s === null) s.arranque_s = r1(agora() - t0); });
+  video.addEventListener('play', () => { if (!s && NP.item) { abrir(); s.arranque_s = 0; } });
+  video.addEventListener('playing', () => { if (s && parado) { s.parado_s += agora() - parado; parado = 0; } });
+  player.on(eventos.BUFFER_EMPTY, () => {
+    if (s && s.arranque_s !== null && !parado && !video.seeking) { s.paragens++; parado = agora(); }
+  });
+
+  // ===== Mudanças de qualidade e reação à rede (RF3) =====
+  // Código criado por nós: depois de a rede simulada descer, mede quanto tempo o ABR demora
+  // a pedir um degrau que cabe no novo débito, e quanto tempo até esse degrau chegar ao ecrã
+  // (mais tarde, porque primeiro se vê o que já estava no buffer).
+  document.addEventListener('np:rede', ({ detail: rede }) => {
+    if (!s || recomecar()) return;
+    s.rede += `>${rede.id}`;
+    cenario();
+    descida = rede.kbps && (!kbpsRede || rede.kbps < kbpsRede) ? [agora(), agora()] : null;
+    kbpsRede = rede.kbps;
+  });
+  const cabe = (e) => descida && e.mediaType === 'video' && NP.degraus[e.newQuality].bitrate / 1000 <= kbpsRede;
+  player.on(eventos.QUALITY_CHANGE_REQUESTED, (e) => {
+    if (s && cabe(e) && descida[0]) { s.reacao_s = r1(agora() - descida[0]); descida[0] = 0; }
+  });
+  player.on(eventos.QUALITY_CHANGE_RENDERED, (e) => {
+    if (!s || e.mediaType !== 'video' || !(e.oldQuality >= 0)) return;
+    s.mudancas++;
+    if (cabe(e)) { s.reacao_ecra_s = r1(agora() - descida[1]); descida = null; }
+  });
+
+  // ===== Amostra a cada segundo (vinda do painel) =====
+  // Código criado por nós: só conta o tempo em que o vídeo está mesmo a tocar.
+  document.addEventListener('np:estado', ({ detail: { kbps, nome, vmaf } }) => {
+    if (!s) return;
+    if (NP.poupanca && !s.poupanca) { s.poupanca = true; cenario(); }
+    if (video.paused || parado || s.arranque_s === null) return;
+    s.segundos++; s.soma_kbps += kbps;
+    s.degraus[nome] = (s.degraus[nome] || 0) + 1;
+    if (NP.soAudio) s.so_audio_s++;
+    if (vmaf) { s.vmaf_soma += vmaf; s.vmaf_n++; }
+  });
+})();
