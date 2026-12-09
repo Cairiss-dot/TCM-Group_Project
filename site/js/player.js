@@ -14,6 +14,10 @@
   // Código criado por nós: cada pedido leva o perfil da rede simulada (js/rede.js e sw.js).
   player.extend('RequestModifier', () => ({ modifyRequestHeader: (x) => x, modifyRequestURL: (u) => NP.redeUrl(u) }), true);
   player.initialize(video, null, false);
+  // Código criado por nós: o dash.js guarda até 30 s quando está no degrau mais alto; limitamos a 12 s
+  // em todos os degraus, para a qualidade no ecrã reagir mais depressa a uma descida da rede.
+  player.updateSettings({ streaming: { buffer: { stableBufferTime: CONFIG.bufferS, bufferTimeAtTopQuality: CONFIG.bufferS,
+    bufferTimeAtTopQualityLongForm: CONFIG.bufferS } } });
 
   // Código criado por nós: ABR dinâmico (débito no arranque, BOLA depois), ponto 6 do relatório.
   const abrAutomatico = (ligado) => {

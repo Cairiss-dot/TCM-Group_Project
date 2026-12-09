@@ -7,7 +7,7 @@
 const TEXTO = ['id', 'data', 'video', 'titulo', 'tipo', 'rede', 'camada', 'cenario', 'degrau_mais_usado'];
 const NUMERO = ['arranque_s', 'paragens', 'parado_s', 'mudancas', 'so_audio_s', 'reacao_s', 'reacao_ecra_s',
   'visto_s', 'bitrate_medio_kbps', 'vmaf_medio'];
-const TABELA = 'np-sessoes-v2';
+const TABELA = 'np-sessoes-v3'; // v3: começa vazia; as sessões dos ensaios antigos ficam de fora
 const limpar = (s) => {
   const certo = (k, padrao) => typeof s[k] === 'string' && padrao.test(s[k]);
   if (!s || !certo('id', /^\w{1,20}$/) || !certo('video', /^T\d$/) || !certo('rede', /^R\d(>R\d)*$/) ||
@@ -20,7 +20,7 @@ const limpar = (s) => {
 
 // Código predefinido da Upstash (API REST do Redis): já existe, apenas é usada.
 // Cada pedido é um comando Redis em JSON. As sessões ficam numa tabela (hash) com o id como chave:
-// HSET grava ou substitui, HVALS lê todas. A lista antiga (np-sessoes) continua a ser lida.
+// HSET grava ou substitui, HVALS lê todas.
 // Código criado por nós: aceita o prefixo que a Vercel der às variáveis (KV_, UPSTASH_REDIS_, ...),
 // desde que acabem em REST_API_URL ou REST_URL (e o mesmo para o TOKEN), sem ser a de só leitura.
 const variavel = (fim) => Object.entries(process.env)
@@ -38,8 +38,7 @@ const redis = async (...comando) => {
 module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
-      const lista = [...await redis('LRANGE', 'np-sessoes', '0', '-1'), ...await redis('HVALS', TABELA)];
-      return res.status(200).json([...new Map(lista.map((t) => JSON.parse(t)).map((s) => [s.id, s])).values()]);
+      return res.status(200).json((await redis('HVALS', TABELA)).map((t) => JSON.parse(t)));
     }
     if (req.method === 'POST') {
       const sessao = limpar(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
