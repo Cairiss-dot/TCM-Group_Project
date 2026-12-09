@@ -4,33 +4,74 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nunca Parar</title>
-  <link rel="stylesheet" href="css/estilo.css?v=37">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/estilo.css?v=40">
 </head>
-<body>
+<body data-vista="catalogo">
+
+  <div class="abertura" id="abertura" aria-hidden="true"><span class="logo-n">N</span></div>
+
+  <nav class="lateral" aria-label="Navegação principal">
+    <a class="logo-n" href="#catalogo" aria-label="Nunca Parar, catálogo">N</a>
+    <a class="lateral__item" href="#catalogo" data-para="catalogo" aria-label="Catálogo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
+    <a class="lateral__item" href="#player" data-para="player" aria-label="Player"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a>
+    <a class="lateral__item" href="resultados.html" data-para="resultados" aria-label="Resultados"><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg></a>
+    <a class="lateral__item" href="como-funciona.html" data-para="como" aria-label="Como funciona"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></a>
+  </nav>
 
   <header class="cabecalho">
-    <div class="cabecalho__interior">
-      <a class="logotipo" href="#catalogo">Nunca Parar</a>
-      <a class="voltar" href="#catalogo">Catálogo</a>
-      <a class="voltar" href="resultados.html">Resultados</a>
-      <a class="voltar" href="como-funciona.html">Como funciona</a>
-      <div class="cabecalho__acoes">
-        <span class="indicador-rede" data-estado="boa" id="indicador-rede">Rede: boa</span>
-        <label class="interruptor">
-          <input type="checkbox" id="modo-poupanca">
-          <span>Poupança</span>
-        </label>
-      </div>
+    <nav class="menu" aria-label="Páginas">
+      <a class="menu__voltar" href="#catalogo">← Catálogo</a>
+      <a href="#catalogo" data-para="catalogo">Catálogo</a>
+      <a href="#player" data-para="player">Player</a>
+      <a href="resultados.html" data-para="resultados">Resultados</a>
+      <a href="como-funciona.html" data-para="como">Como funciona</a>
+    </nav>
+    <div class="cabecalho__acoes">
+      <input class="pesquisa" id="pesquisa" type="search" placeholder="Pesquisar vídeos (T1 a T6)" aria-label="Pesquisar vídeos">
+      <span class="indicador-rede" data-estado="boa" id="indicador-rede">Rede boa</span>
+      <label class="interruptor">
+        <span>Modo poupança</span>
+        <input type="checkbox" id="modo-poupanca" role="switch">
+      </label>
     </div>
   </header>
 
-  <main class="pagina">
+  <!-- ===== Catálogo ===== -->
+  <main class="catalogo" id="catalogo">
+    <section class="destaque" id="destaque" aria-label="Vídeo em destaque">
+      <div class="destaque__texto">
+        <span class="etiqueta" id="destaque-etiqueta">Destaque</span>
+        <h1 id="destaque-titulo">Nunca Parar</h1>
+        <p id="destaque-descricao">Streaming adaptativo para redes best effort, com a compressão e a transmissão à vista.</p>
+        <p class="destaque__dados" id="destaque-dados"></p>
+        <div class="destaque__botoes">
+          <a class="botao-principal" id="destaque-ver" href="#T3">▶ Reproduzir agora</a>
+          <a class="botao-secundario" href="resultados.html">Ver resultados dos testes</a>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="titulo-grelha">
+      <div class="seccao__topo">
+        <h2 id="titulo-grelha">Vídeos de teste (T1 a T6)</h2>
+        <span>Clica num vídeo para o abrir no Player</span>
+      </div>
+      <ul class="grelha" id="grelha"></ul>
+      <p class="vazio-pesquisa" id="pesquisa-vazia" hidden>Nenhum vídeo corresponde à pesquisa.</p>
+    </section>
+  </main>
+
+  <!-- ===== Player ===== -->
+  <main class="pagina" id="player">
     <div class="coluna-principal">
 
     <section class="leitor" aria-label="Leitor de vídeo">
       <div class="leitor__video">
         <video id="video" playsinline></video>
-        <div class="leitor__vazio" id="video-vazio">Vídeo 16:9</div>
+        <div class="leitor__vazio" id="video-vazio">Escolhe um vídeo do catálogo</div>
+        <span class="leitor__degrau" id="etiqueta-degrau" hidden></span>
 
         <div class="aviso" id="aviso" role="status" hidden>
           <span class="aviso__ponto" aria-hidden="true"></span>
@@ -39,10 +80,10 @@
         </div>
 
         <div class="controlos">
+          <input class="progresso" id="progresso" type="range" min="0" max="1000" value="0" step="1" aria-label="Progresso do vídeo">
           <button class="botao" id="botao-reproduzir" aria-label="Reproduzir">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>
           </button>
-          <input class="progresso" id="progresso" type="range" min="0" max="1000" value="0" step="1" aria-label="Progresso do vídeo">
           <span class="tempo" id="tempo">00:00 / 00:00</span>
           <div class="som">
             <button class="botao" id="botao-volume" aria-label="Desligar o som">
@@ -56,7 +97,7 @@
               <option value="auto">Auto</option>
             </select>
           </label>
-          <button class="botao" id="botao-painel" aria-label="Mostrar ou esconder o painel de estado" aria-controls="painel" aria-expanded="true">
+          <button class="botao" id="botao-painel" aria-label="Mostrar ou esconder o estado da transmissão" aria-controls="painel" aria-expanded="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h4V9H4v10zm6 0h4V5h-4v14zm6 0h4v-7h-4v7z"/></svg>
           </button>
           <button class="botao" id="botao-ecra" aria-label="Ecrã inteiro">
@@ -67,16 +108,22 @@
     </section>
 
     <section class="informacao">
-      <h1 class="informacao__titulo" id="titulo">Escolhe um vídeo do catálogo</h1>
+      <div class="informacao__linha">
+        <h1 class="informacao__titulo" id="titulo">Escolhe um vídeo do catálogo</h1>
+        <span class="etiqueta etiqueta--cinza" id="etiqueta-video" hidden></span>
+      </div>
       <p class="informacao__meta" id="meta">Os vídeos estão comprimidos em vários degraus de qualidade.</p>
     </section>
 
-    <section class="compressao" aria-label="Quanto foi comprimido">
-      <h2 class="compressao__titulo">Quanto foi comprimido</h2>
+    <section class="cartao-bloco compressao" aria-label="Quanto foi comprimido">
+      <div class="cartao-bloco__topo">
+        <h2>Cartão de compressão</h2>
+        <span>Vídeo original sem compressão e fluxo recebido</span>
+      </div>
       <div class="compressao__valores">
         <div class="valor"><span class="valor__rotulo">Sem compressão</span><span class="valor__numero" id="c-original">sem dados</span></div>
-        <div class="valor"><span class="valor__rotulo">A chegar agora</span><span class="valor__numero" id="c-atual">sem dados</span></div>
-        <div class="valor"><span class="valor__rotulo">Mais pequeno</span><span class="valor__numero" id="c-fator">sem dados</span></div>
+        <div class="valor"><span class="valor__rotulo">A chegar agora</span><span class="valor__numero" id="c-atual" data-tom>sem dados</span></div>
+        <div class="valor valor--destaque"><span class="valor__rotulo">Mais pequeno</span><span class="valor__numero" id="c-fator">sem dados</span></div>
         <div class="valor"><span class="valor__rotulo">Qualidade que fica</span><span class="valor__numero" id="c-qualidade">sem dados</span><span class="valor__extra" id="c-psnr"></span></div>
       </div>
       <p class="informacao__meta" id="c-explicacao">VMAF de 0 a 100 (acima de 90 é muito bom) e PSNR em dB, medidos face ao original.</p>
@@ -85,58 +132,80 @@
     </div>
     <div class="coluna-lateral">
 
-    <aside class="painel" id="painel" aria-label="Estado da transmissão">
-      <h2 class="painel__titulo">Estado da transmissão</h2>
+    <aside class="cartao-bloco painel" id="painel" aria-label="Estado da transmissão">
+      <div class="cartao-bloco__topo">
+        <h2>Estado da transmissão</h2>
+        <span class="estado" id="p-estado">Estável</span>
+      </div>
+      <p class="painel__nota">Telemetria em tempo real, atualizada a cada segundo</p>
       <dl class="painel__lista">
         <div><dt>Codec</dt><dd id="p-codec">sem dados</dd></div>
         <div><dt>Resolução</dt><dd id="p-resolucao">sem dados</dd></div>
-        <div><dt>Bitrate</dt><dd id="p-bitrate">sem dados</dd></div>
+        <div><dt>Bitrate atual</dt><dd id="p-bitrate" data-tom>sem dados</dd></div>
         <div><dt>Qualidade (VMAF)</dt><dd id="p-vmaf">sem dados</dd></div>
-        <div><dt>Débito da rede</dt><dd id="p-debito">sem dados</dd></div>
+        <div><dt>Velocidade da rede</dt><dd id="p-debito" data-tom>sem dados</dd></div>
         <div><dt>Ligação real</dt><dd id="p-ligacao">sem dados</dd></div>
-        <div><dt>Buffer</dt><dd id="p-buffer">sem dados</dd></div>
         <div><dt>Modo</dt><dd id="p-modo">Auto (BOLA)</dd></div>
         <div><dt>Paragens</dt><dd id="p-paragens">0</dd></div>
+        <div class="painel__buffer" id="p-buffer-linha"><dt>Buffer disponível</dt><dd id="p-buffer" data-tom>sem dados</dd><i aria-hidden="true"></i></div>
       </dl>
-      <div class="painel__teste">
-        <label>Camada
-          <select id="camada">
-            <option value="auto">Auto</option>
-            <option value="h264">H.264 & AAC</option>
-            <option value="av1">AV1 & Opus</option>
-            <option value="hevc">HEVC & AAC</option>
-          </select>
-        </label>
-        <label>Rede simulada <select id="rede-simulada"></select></label>
-        <p class="painel__cenario">Cenário <b id="cenario">automático</b></p>
-      </div>
+    </aside>
+
+    <section class="cartao-bloco bastidores" aria-label="Bastidores da transmissão">
+      <div class="cartao-bloco__topo"><h2>Bastidores</h2><span>Últimos 60 s</span></div>
       <figure class="painel__grafico">
-        <figcaption>Últimos 60 s</figcaption>
         <canvas id="grafico" width="352" height="120" aria-label="Gráfico do bitrate do vídeo e do débito da rede"></canvas>
+        <figcaption><i class="legenda"></i>Bitrate do vídeo <i class="legenda legenda--rede"></i>Débito da rede</figcaption>
       </figure>
       <div class="painel__segments">
         <p>Últimos segments recebidos</p>
         <ol id="segments"></ol>
       </div>
-    </aside>
+    </section>
 
-    <section class="seguir" id="catalogo" aria-label="A seguir">
-      <h2 class="seguir__titulo">A seguir</h2>
+    <section class="cartao-bloco painel__teste" aria-label="Condições do teste">
+      <div class="cartao-bloco__topo"><h2>Teste</h2><span>Rede simulada e codec</span></div>
+      <label>Camada
+        <select id="camada">
+          <option value="auto">Auto</option>
+          <option value="h264">H.264 & AAC</option>
+          <option value="av1">AV1 & Opus</option>
+          <option value="hevc">HEVC & AAC</option>
+        </select>
+      </label>
+      <label>Rede simulada <select id="rede-simulada"></select></label>
+      <p class="painel__cenario">Cenário <b id="cenario">automático</b></p>
+    </section>
+
+    <section class="cartao-bloco seguir" aria-label="A seguir">
+      <div class="cartao-bloco__topo"><h2>A seguir</h2></div>
       <ul class="seguir__lista" id="lista-catalogo"></ul>
-      <p class="informacao__meta"><a href="resultados.html">Ver os resultados dos testes</a></p>
     </section>
     </div>
 
   </main>
 
+  <nav class="separadores" aria-label="Páginas">
+    <a href="#catalogo" data-para="catalogo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Catálogo</a>
+    <a href="#player" data-para="player"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Player</a>
+    <a href="resultados.html" data-para="resultados"><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>Resultados</a>
+    <a href="como-funciona.html" data-para="como"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Como funciona</a>
+  </nav>
+
+  <script>
+    // Código criado por nós: a abertura (o "N") só aparece na primeira visita de cada sessão
+    // e não atrasa nada: a página e o vídeo carregam ao mesmo tempo, por baixo.
+    if (sessionStorage.getItem('np-abertura')) document.getElementById('abertura').remove();
+    else { sessionStorage.setItem('np-abertura', '1'); setTimeout(() => document.getElementById('abertura').remove(), 1400); }
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.mediaplayer.min.js"></script>
-  <script src="js/config.js?v=37"></script>
-  <script src="js/rede.js?v=37"></script>
-  <script src="js/player.js?v=37"></script>
-  <script src="js/painel.js?v=37"></script>
-  <script src="js/avisos.js?v=37"></script>
-  <script src="js/poupanca.js?v=37"></script>
-  <script src="js/metricas.js?v=37"></script>
-  <script src="js/catalogo.js?v=37"></script>
+  <script src="js/config.js?v=40"></script>
+  <script src="js/rede.js?v=40"></script>
+  <script src="js/player.js?v=40"></script>
+  <script src="js/painel.js?v=40"></script>
+  <script src="js/avisos.js?v=40"></script>
+  <script src="js/poupanca.js?v=40"></script>
+  <script src="js/metricas.js?v=40"></script>
+  <script src="js/catalogo.js?v=40"></script>
 </body>
 </html>

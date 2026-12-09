@@ -4,17 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nunca Parar: resultados dos testes</title>
-  <link rel="stylesheet" href="css/estilo.css?v=37">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/estilo.css?v=40">
 </head>
-<body>
+<body data-vista="resultados">
+
+  <nav class="lateral" aria-label="Navegação principal">
+    <a class="logo-n" href="index.html#catalogo" aria-label="Nunca Parar, catálogo">N</a>
+    <a class="lateral__item" href="index.html#catalogo" data-para="catalogo" aria-label="Catálogo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
+    <a class="lateral__item" href="index.html#player" data-para="player" aria-label="Player"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a>
+    <a class="lateral__item" href="resultados.html" data-para="resultados" aria-label="Resultados"><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg></a>
+    <a class="lateral__item" href="como-funciona.html" data-para="como" aria-label="Como funciona"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></a>
+  </nav>
 
   <header class="cabecalho">
-    <div class="cabecalho__interior">
-      <a class="logotipo" href="index.html">Nunca Parar</a>
-      <a class="voltar" href="index.html">Player</a>
-      <a class="voltar ativo" href="resultados.html">Resultados</a>
-      <a class="voltar" href="como-funciona.html">Como funciona</a>
-    </div>
+    <nav class="menu" aria-label="Páginas">
+      <a href="index.html#catalogo" data-para="catalogo">Catálogo</a>
+      <a href="index.html#player" data-para="player">Player</a>
+      <a href="resultados.html" data-para="resultados">Resultados</a>
+      <a href="como-funciona.html" data-para="como">Como funciona</a>
+    </nav>
   </header>
 
   <main class="resultados">
@@ -22,12 +33,12 @@
     <section class="resultados__topo">
       <div>
         <h1>Resultados dos testes</h1>
-        <p class="informacao__meta">Cada linha é uma sessão de teste: um vídeo visto numa rede simulada. O cenário é deduzido sozinho dessas condições. Aparecem as sessões de todas as pessoas que testaram (base de dados comum) e as feitas neste browser.</p>
+        <p class="informacao__meta">Cada linha é uma sessão de teste: um vídeo visto numa rede simulada. O cenário (C1 a C5) é deduzido sozinho dessas condições. Aparecem as sessões de todas as pessoas que testaram (base de dados comum) e as feitas neste browser.</p>
       </div>
       <div class="filtros">
         <label>Cenário
           <select id="filtro-cenario">
-            <option value="">Todos</option>
+            <option value="">Todos (C1 a C5)</option>
             <option value="C1">C1, aula no comboio</option>
             <option value="C2">C2, poucos dados</option>
             <option value="C3">C3, telemóvel antigo</option>
@@ -37,7 +48,7 @@
         </label>
         <label>Tipo de vídeo
           <select id="filtro-tipo">
-            <option value="">Todos</option>
+            <option value="">Todos (T1 a T6)</option>
             <option value="T1">T1, simples</option>
             <option value="T2">T2, normal</option>
             <option value="T3">T3, muito movimento</option>
@@ -56,7 +67,7 @@
         </label>
         <label>Rede
           <select id="filtro-rede">
-            <option value="">Todas</option>
+            <option value="">Todas as redes</option>
           </select>
         </label>
       </div>
@@ -69,8 +80,18 @@
       <div class="valor"><span class="valor__rotulo">Bitrate médio</span><span class="valor__numero" id="r-bitrate">sem dados</span></div>
     </section>
 
-    <section class="tabela-sessoes">
-      <h2 class="compressao__titulo">Sessões</h2>
+    <section class="cartao-bloco vazio" id="vazio" hidden>
+      <span class="vazio__icone" aria-hidden="true">∅</span>
+      <h2>Ainda não há testes com estes filtros</h2>
+      <p>Ajusta ou limpa os filtros de cenário, tipo de vídeo, camada ou rede para ver as sessões registadas.</p>
+      <button class="botao-principal" id="limpar">Limpar filtros</button>
+    </section>
+
+    <section class="cartao-bloco tabela-sessoes" id="com-dados">
+      <div class="cartao-bloco__topo">
+        <h2>Tabela das sessões</h2>
+        <span id="r-contagem"></span>
+      </div>
       <p class="informacao__meta"><button class="botao-texto" id="descarregar">Descarregar as sessões deste browser</button> como cópia de segurança. Reação, depois de a rede descer (RF3): segundos até o ABR pedir um degrau que cabe no novo débito, e até esse degrau aparecer no ecrã.</p>
       <div class="tabela">
         <table>
@@ -78,7 +99,7 @@
             <tr>
               <th>Data</th><th>Vídeo</th><th>Tipo</th><th>Cenário</th><th>Rede</th><th>Camada</th>
               <th class="n">Arranque</th><th class="n">Paragens</th><th class="n">Tempo parado</th>
-              <th class="n">Mudanças</th><th class="n">Reação</th><th class="n">Bitrate médio</th><th class="n">VMAF médio</th><th>Degrau mais usado</th><th class="n">Só áudio</th>
+              <th class="n">Mudanças</th><th class="n">Reação</th><th class="n">Bitrate médio</th><th class="n">VMAF médio</th><th>Degrau</th><th class="n">Só áudio</th>
             </tr>
           </thead>
           <tbody id="linhas">
@@ -87,16 +108,25 @@
       </div>
     </section>
 
-    <section class="comparacao">
-      <h2 class="compressao__titulo">Bitrate médio por tipo de vídeo</h2>
-      <p class="informacao__meta">Mostra quanto cada tipo de conteúdo pesa: um vídeo com muito movimento precisa de mais bits para a mesma qualidade.</p>
+    <section class="cartao-bloco comparacao" id="comparacao">
+      <div class="cartao-bloco__topo">
+        <h2>Comparação por tipo de vídeo</h2>
+        <span>Bitrate médio necessário por complexidade de movimento</span>
+      </div>
       <div class="barras" id="barras"></div>
-      <p class="informacao__meta">Mbit/s, nas sessões filtradas. Para comparar tipos, filtra uma só rede.</p>
+      <p class="informacao__meta">Mbit/s, nas sessões filtradas. Um vídeo com muito movimento precisa de mais bits para a mesma qualidade. Para comparar tipos, filtra uma só rede.</p>
     </section>
 
   </main>
 
-  <script src="js/config.js?v=37"></script>
-  <script src="js/resultados.js?v=37"></script>
+  <nav class="separadores" aria-label="Páginas">
+    <a href="index.html#catalogo" data-para="catalogo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Catálogo</a>
+    <a href="index.html#player" data-para="player"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Player</a>
+    <a href="resultados.html" data-para="resultados"><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>Resultados</a>
+    <a href="como-funciona.html" data-para="como"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Como funciona</a>
+  </nav>
+
+  <script src="js/config.js?v=40"></script>
+  <script src="js/resultados.js?v=40"></script>
 </body>
 </html>

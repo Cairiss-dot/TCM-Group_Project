@@ -77,6 +77,10 @@
       'c-psnr': q ? `PSNR ${num(q.psnr_db)} dB` : ''
     };
     for (const id in valores) $(id).textContent = valores[id];
+    // Código criado por nós: a barra do buffer (cheia com o buffer alvo) e a etiqueta do degrau no vídeo.
+    $('p-buffer-linha').style.setProperty('--b', Math.min(1, buffer / CONFIG.bufferS));
+    $('etiqueta-degrau').hidden = false;
+    $('etiqueta-degrau').textContent = `${nome}, ${NP.poupanca ? 'Poupança' : NP.modoManual ? 'Manual' : 'Automático'}`;
 
     document.dispatchEvent(new CustomEvent('np:estado', { detail: { debito, buffer, kbps, nome, vmaf: q && q.vmaf } }));
     if (!NP.video.paused) historico = [...historico, { kbps, debito }].slice(-CONFIG.graficoJanelaS);
@@ -104,7 +108,7 @@
     ctx.beginPath(); ctx.strokeStyle = cor('--linha'); ctx.lineWidth = 1; ctx.setLineDash([]);
     ctx.moveTo(0, a - 0.5); ctx.lineTo(l, a - 0.5); ctx.stroke();
     traco((h) => y(h.debito), '--texto-suave', true);
-    traco((h) => y(h.kbps), '--texto', false);
+    traco((h) => y(h.kbps), '--acento-claro', false);
   }
 
   // ===== Segments a chegar =====

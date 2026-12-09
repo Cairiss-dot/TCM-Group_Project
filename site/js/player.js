@@ -58,7 +58,9 @@
     abrir();
     $('video-vazio').hidden = true;
     $('titulo').textContent = item.titulo;
-    $('meta').textContent = `${item.duracao}. Tipo ${item.tipo}: ${item.tipoNome}. Origem: ${item.origem}.`;
+    $('meta').textContent = `Tipo ${item.tipo}: ${item.tipoNome}. Origem: ${item.origem}.`;
+    $('etiqueta-video').textContent = `${item.duracao}, ${item.tipo}, 16:9`;
+    $('etiqueta-video').hidden = false;
     document.dispatchEvent(new CustomEvent('np:carregado', { detail: item }));
   };
   const recarregar = () => { player.setAutoPlay(!video.paused); abrir(video.currentTime); };

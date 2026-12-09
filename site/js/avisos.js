@@ -33,6 +33,10 @@
     if (!debito) return;
     const estado = debito >= CONFIG.redeBoaKbps ? 'boa' : debito >= CONFIG.redeMediaKbps ? 'media' : 'fraca';
     indicador.dataset.estado = estado;
-    indicador.textContent = `Rede: ${estado === 'media' ? 'média' : estado}`;
+    const mb = debito / 1000;
+    indicador.textContent = `Rede ${estado === 'media' ? 'média' : estado}, ${mb >= 1000 ? (mb / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 1 }) + ' Gbit/s' : mb.toLocaleString('pt-PT', { maximumFractionDigits: 1 }) + ' Mbit/s'}`;
+    // Código criado por nós: o tom do painel (verde, laranja ou vermelho) e o selo do estado.
+    document.body.dataset.rede = estado;
+    $('p-estado').textContent = estado === 'boa' ? 'Estável' : 'Instável';
   });
 })();

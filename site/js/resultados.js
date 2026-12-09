@@ -27,12 +27,19 @@
       (!r || s.rede.split('>').includes(r)));
     $('r-sessoes').textContent = lista.length;
     $('r-arranque').textContent = lista.length ? `${num(media(lista, 'arranque_s'))} s` : 'sem dados';
-    $('r-paragens').textContent = lista.reduce((a, s) => a + (s.paragens || 0), 0);
+    const paragens = lista.reduce((a, s) => a + (s.paragens || 0), 0);
+    $('r-paragens').textContent = lista.length ? paragens : 'sem dados';
+    $('r-paragens').toggleAttribute('data-zero', !paragens);
     $('r-bitrate').textContent = lista.length ? `${num(media(lista, 'bitrate_medio_kbps') / 1000, 2)} Mbit/s` : 'sem dados';
+    // Código criado por nós: sem sessões, um estado vazio com o botão para limpar os filtros.
+    $('vazio').hidden = lista.length > 0;
+    $('com-dados').hidden = $('comparacao').hidden = !lista.length;
+    $('r-contagem').textContent = `${lista.length} de ${todas.length} sessões mostradas`;
+    const mau = (v) => (v > 0 ? 'n mau' : 'n');
 
-    $('linhas').innerHTML = lista.map((s) => `<tr><td>${new Date(s.data).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })}</td>
+    $('linhas').innerHTML = lista.map((s) => `<tr><td>${new Date(s.data).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
       <td>${txt(s.titulo)}</td><td>${txt(s.tipo)}</td><td>${txt(s.cenario)}</td><td>${txt(nomeRede(s.rede))}</td><td>${txt(CAMADAS[s.camada] || s.camada)}</td>
-      <td class="n">${num(s.arranque_s)} s</td><td class="n">${num(s.paragens, 0)}</td><td class="n">${num(s.parado_s)} s</td>
+      <td class="n">${num(s.arranque_s)} s</td><td class="${mau(s.paragens)}">${num(s.paragens, 0)}</td><td class="${mau(s.parado_s)}">${num(s.parado_s)} s</td>
       <td class="n">${num(s.mudancas, 0)}</td><td class="n">${[s.reacao_s, s.reacao_ecra_s].map((v) => (v === null || v === undefined ? '' : num(v) + ' s')).join(' e ')}</td>
       <td class="n">${num(s.bitrate_medio_kbps / 1000, 2)} Mbit/s</td><td class="n">${num(s.vmaf_medio, 0)}</td>
       <td>${txt(s.degrau_mais_usado)}</td><td class="n">${num(s.so_audio_s, 0)} s</td></tr>`).join('') ||
@@ -41,9 +48,11 @@
     const tipos = [...new Set(lista.map((s) => s.tipo))].sort();
     const valores = tipos.map((tp) => media(lista.filter((s) => s.tipo === tp), 'bitrate_medio_kbps') / 1000);
     const maximo = Math.max(...valores, 0.001);
+    const nomeTipo = (tp) => ($('filtro-tipo').querySelector(`[value="${tp}"]`) || {}).textContent || tp;
     $('barras').innerHTML = tipos.map((tp, i) =>
-      `<div class="barra"><span>${txt(tp)}</span><i style="--v: ${(valores[i] / maximo) * 100}%"></i><b>${num(valores[i], 2)}</b></div>`).join('');
+      `<div class="barra${valores[i] === maximo ? ' maior' : ''}"><span>${txt(nomeTipo(tp))}</span><i style="--v: ${(valores[i] / maximo) * 100}%"></i><b>${num(valores[i], 2)} Mbit/s</b></div>`).join('');
   }
+  $('limpar').addEventListener('click', () => { FILTROS.forEach((id) => { $(id).value = ''; }); mostrar(); });
 
   // Código criado por nós: sessões sem repetidos (pelo id), as mais recentes primeiro.
   const ler = (url) => fetch(url).then((r) => (r.ok ? r.json() : [])).catch(() => []);
