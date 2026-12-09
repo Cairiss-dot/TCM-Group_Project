@@ -66,7 +66,3 @@ Para correr localmente: `python3 -m http.server 8137 --directory site`. Sem a Ve
 - **A rede simulada limita o débito, a latência e as perdas por cima de HTTP:** uma perda atrasa o bloco, como um reenvio do TCP. Não reproduz o controlo de congestionamento do TCP.
 - **A compressão é feita antes (vídeo a pedido), e não em direto.**
 - **A ligação real** só aparece no Chrome, no Edge e no Android (Network Information API).
-
-## Uso de IA
-
-O código deste protótipo foi desenvolvido com apoio de IA (Claude), sob a orientação e a revisão do grupo. Isto fica registado na declaração de uso de IA do relatório final (MS3).
