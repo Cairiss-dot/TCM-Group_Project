@@ -5,7 +5,7 @@
 (function () {
   const { player } = NP;
   const $ = (id) => document.getElementById(id);
-  let paragens = 0, comecou = false, historico = [], qualidade = [];
+  let historico = [], qualidade = [];
 
   // Código criado por nós: formatação dos números em português.
   const num = (v, casas = 1) => v.toLocaleString('pt-PT', { maximumFractionDigits: casas });
@@ -16,14 +16,8 @@
   const nominal = (d) => Math.round(d.width * 9 / 16);
   const qualidadeDe = (d) => qualidade.find((q) => q.altura === nominal(d));
 
-  // ===== Contagem de paragens =====
-  // Código predefinido do dash.js: os eventos de reprodução e de buffer vazio.
-  // Código criado por nós: só conta depois de o vídeo começar e fora dos saltos.
+  // As paragens são contadas no metricas.js (pelo tempo do vídeo), e o painel mostra esse número.
   const eventos = dashjs.MediaPlayer.events;
-  player.on(eventos.PLAYBACK_PLAYING, () => { comecou = true; });
-  player.on(eventos.BUFFER_EMPTY, (e) => {
-    if (comecou && e.mediaType === (NP.soAudio ? 'audio' : 'video') && !NP.video.seeking) paragens++;
-  });
 
   // ===== Qualidade medida de cada degrau =====
   // Código criado por nós: lê o qualidade.json (ferramentas/medir-qualidade.sh) e junta o VMAF ao menu.
@@ -33,7 +27,7 @@
     if (opcao && q) opcao.textContent = `${nominal(d)}p, VMAF ${Math.round(q.vmaf)}`;
   });
   document.addEventListener('np:degraus', etiquetarMenu);
-  document.addEventListener('np:carregado', () => { paragens = 0; comecou = false; historico = []; });
+  document.addEventListener('np:carregado', () => { historico = []; });
   // Cada camada tem o seu ficheiro: manifest.mpd lê qualidade.json, av1.mpd lê qualidade-av1.json.
   document.addEventListener('np:fonte', ({ detail: url }) => {
     qualidade = [];
@@ -69,7 +63,7 @@
       'p-debito': debito ? mbits(debito) : 'a medir',
       'p-buffer': num(buffer) + ' s',
       'p-modo': NP.modoManual ? 'Manual' : 'Auto (BOLA)',
-      'p-paragens': String(paragens),
+      'p-paragens': String(NP.paragens || 0),
       'c-original': mbits(original),
       'c-atual': mbits(kbps),
       'c-fator': `≈ ${num(Math.round(original / kbps), 0)} vezes`,

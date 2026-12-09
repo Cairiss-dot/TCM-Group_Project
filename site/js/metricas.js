@@ -10,7 +10,7 @@
   const CHAVE = 'np-sessoes';
   const agora = () => performance.now() / 1000;
   const r1 = (v) => Math.round(v * 10) / 10;
-  let s = null, t0 = 0, parado = 0, descida = null, kbpsRede = 0;
+  let s = null, t0 = 0, descida = null, kbpsRede = 0, anterior = 0, quando = 0, aParar = false, comecou = false;
 
   // ===== Cenário, deduzido das condições do teste =====
   // Código criado por nós, por esta ordem:
@@ -35,25 +35,28 @@
       poupanca: Boolean(NP.poupanca),
       arranque_s: null, paragens: 0, parado_s: 0, mudancas: 0, segundos: 0, soma_kbps: 0, so_audio_s: 0,
       degraus: {}, vmaf_soma: 0, vmaf_n: 0, reacao_s: null, reacao_ecra_s: null };
-    t0 = agora(); parado = 0; descida = null; kbpsRede = rede.kbps;
+    t0 = agora(); NP.paragens = 0; descida = null; kbpsRede = rede.kbps; anterior = 0; aParar = false; comecou = false;
     cenario();
   };
   // Guarda a sessão como está agora: a cada 10 s, quando a página fica escondida e no fim.
   // O id não muda, por isso cada envio atualiza o mesmo registo (no browser e na base de dados);
   // assim uma sessão não se perde se a página for fechada de repente (sobretudo no telemóvel).
+  // Só sessões que chegaram a tocar, e só quando alguma coisa mudou desde o último envio.
   const guardar = () => {
-    if (!s || !s.segundos || s.segundos === s.enviados) return; // só sessões que chegaram a tocar
-    s.enviados = s.segundos;
-    const { segundos, enviados, soma_kbps, degraus, vmaf_soma, vmaf_n, so_h264, poupanca, ...resto } = s;
-    const sessao = { ...resto, cenario: cenario(), poupanca, visto_s: segundos, parado_s: r1(resto.parado_s),
+    if (!s || !s.segundos) return;
+    const { segundos, enviado, soma_kbps, degraus, vmaf_soma, vmaf_n, so_h264, poupanca, ...resto } = s;
+    const sessao = { ...resto, cenario: cenario(), poupanca, visto_s: Math.round(segundos), parado_s: r1(resto.parado_s), so_audio_s: Math.round(resto.so_audio_s),
       bitrate_medio_kbps: Math.round(soma_kbps / Math.max(1, segundos)),
       vmaf_medio: vmaf_n ? r1(vmaf_soma / vmaf_n) : null,
       degrau_mais_usado: Object.keys(degraus).sort((a, b) => degraus[b] - degraus[a])[0] || null };
+    const json = JSON.stringify(sessao);
+    if (json === enviado) return;
+    s.enviado = json;
     const locais = JSON.parse(localStorage.getItem(CHAVE) || '[]').filter((x) => x.id !== sessao.id);
     localStorage.setItem(CHAVE, JSON.stringify([...locais, sessao]));
     // Código predefinido do browser (sendBeacon): envia mesmo quando a página está a fechar.
     // Sem servidor (por exemplo no servidor local), o envio falha e a cópia no browser fica.
-    navigator.sendBeacon(CONFIG.api, new Blob([JSON.stringify(sessao)], { type: 'application/json' }));
+    navigator.sendBeacon(CONFIG.api, new Blob([json], { type: 'application/json' }));
   };
   const fechar = () => { guardar(); s = null; };
   setInterval(guardar, CONFIG.guardarIntervaloMs);
@@ -66,16 +69,14 @@
   addEventListener('pagehide', fechar);
   video.addEventListener('ended', fechar);
 
-  // ===== Arranque e paragens =====
-  // Código predefinido do browser e do dash.js: os eventos play, playing e buffer vazio.
+  // ===== Arranque =====
+  // Código predefinido do browser: os eventos loadeddata e play.
   // Código criado por nós: o arranque conta da escolha do vídeo até à primeira imagem pronta.
   // Nos testes: escolher primeiro a rede simulada e só depois o vídeo.
   video.addEventListener('loadeddata', () => { if (s && s.arranque_s === null) s.arranque_s = r1(agora() - t0); });
   video.addEventListener('play', () => { if (!s && NP.item) { abrir(); s.arranque_s = 0; } });
-  video.addEventListener('playing', () => { if (s && parado) { s.parado_s += agora() - parado; parado = 0; } });
-  player.on(eventos.BUFFER_EMPTY, () => {
-    if (s && s.arranque_s !== null && !parado && !video.seeking) { s.paragens++; parado = agora(); }
-  });
+  // Depois de uma pausa, o tempo em pausa não conta como parado.
+  video.addEventListener('play', () => { anterior = video.currentTime; quando = agora(); });
 
   // ===== Mudanças de qualidade e reação à rede (RF3) =====
   // Código criado por nós: depois de a rede simulada descer, mede quanto tempo o ABR demora
@@ -98,15 +99,28 @@
     if (cabe(e)) { s.reacao_ecra_s = r1(agora() - descida[1]); descida = null; }
   });
 
-  // ===== Amostra a cada segundo (vinda do painel) =====
-  // Código criado por nós: só conta o tempo em que o vídeo está mesmo a tocar.
+  // ===== Amostra a cada segundo (vinda do painel): tempo visto e paragens =====
+  // Código criado por nós: mede pelo próprio vídeo, a cada amostra. O que o vídeo avançou é tempo visto;
+  // o resto do tempo que passou (sem pausa nem salto, depois de ter começado) é tempo parado, e cada
+  // vez que o vídeo pára mais de 0,25 s conta uma paragem. Não depende dos eventos do buffer, que nem
+  // sempre chegam aos pares (o vídeo pode continuar a tocar com o buffer quase vazio).
   document.addEventListener('np:estado', ({ detail: { kbps, nome, vmaf } }) => {
     if (!s) return;
     if (NP.poupanca && !s.poupanca) { s.poupanca = true; cenario(); }
-    if (video.paused || parado || s.arranque_s === null) return;
-    s.segundos++; s.soma_kbps += kbps;
-    s.degraus[nome] = (s.degraus[nome] || 0) + 1;
-    if (NP.soAudio) s.so_audio_s++;
-    if (vmaf) { s.vmaf_soma += vmaf; s.vmaf_n++; }
+    const avanco = video.currentTime - anterior, passou = agora() - quando;
+    anterior = video.currentTime; quando = agora();
+    if (video.paused || video.ended || video.seeking || s.arranque_s === null || avanco < 0 || passou > 3) return;
+    const perdido = passou - avanco;
+    if (comecou && perdido > 0.25) {
+      if (!aParar) { s.paragens++; NP.paragens = s.paragens; }
+      aParar = true; s.parado_s += perdido;
+    } else aParar = false;
+    if (avanco < 0.05) return;
+    comecou = true;
+    // Cada amostra pesa o que o vídeo avançou (o intervalo nem sempre é de 1 s certo).
+    s.segundos += avanco; s.soma_kbps += kbps * avanco;
+    s.degraus[nome] = (s.degraus[nome] || 0) + avanco;
+    if (NP.soAudio) s.so_audio_s += avanco;
+    if (vmaf) { s.vmaf_soma += vmaf * avanco; s.vmaf_n += avanco; }
   });
 })();
