@@ -7,7 +7,7 @@
 const TEXTO = ['id', 'data', 'video', 'titulo', 'tipo', 'rede', 'camada', 'cenario', 'degrau_mais_usado'];
 const NUMERO = ['arranque_s', 'paragens', 'parado_s', 'mudancas', 'so_audio_s', 'reacao_s', 'reacao_ecra_s',
   'visto_s', 'bitrate_medio_kbps', 'vmaf_medio'];
-const TABELA = 'np-sessoes-v4'; // v4: começa vazia; só entram sessões com a medição corrigida (tempo do vídeo)
+const TABELA = 'np-sessoes-v5'; // v5: começa vazia; só sessões com a medição pelo tempo do vídeo e a rede simulada corrigida
 const limpar = (s) => {
   const certo = (k, padrao) => typeof s[k] === 'string' && padrao.test(s[k]);
   if (!s || !certo('id', /^\w{1,20}$/) || !certo('video', /^T\d$/) || !certo('rede', /^R\d(>R\d)*$/) ||
