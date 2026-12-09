@@ -13,14 +13,27 @@
     li.setAttribute('role', 'button');
     li.innerHTML = `<img class="cartao__imagem" alt="" loading="lazy"
       src="${item.manifesto.replace('manifest.mpd', 'miniatura.jpg')}?v=${CONFIG.versaoMedia}">
-      <span class="cartao__texto"><b></b><small></small></span>`;
+      <span class="cartao__texto"><b></b><small></small><em class="cartao__selo" hidden>Recomendado para a tua rede</em></span>`;
     li.querySelector('b').textContent = item.titulo;
     li.querySelector('small').textContent = `${item.tipo}, ${item.tipoNome}, ${item.duracao}`;
     const escolher = () => { location.hash = item.id; NP.carregar(item); scrollTo({ top: 0, behavior: 'smooth' }); };
     li.addEventListener('click', escolher);
     li.addEventListener('keydown', (e) => e.key === 'Enter' && escolher());
+    // O débito que este vídeo precisa para boa qualidade: o primeiro degrau com VMAF de 80 ou mais
+    // (medido em ferramentas/medir-qualidade.sh), mais o áudio. Sem nenhum assim, nunca é recomendado.
+    fetch(item.manifesto.replace('manifest.mpd', 'qualidade.json')).then((r) => r.json()).then((q) => {
+      const bom = q.find((d) => d.vmaf >= CONFIG.recomendarVmaf);
+      li.precisa = bom ? bom.bitrate_kbps + 128 : Infinity;
+    }).catch(() => {});
     return li;
   };
+
+  // ===== Recomendação conforme a rede =====
+  // Código criado por nós: com o débito medido pelo player (a cada segundo), marca os vídeos
+  // que se veem com boa qualidade nesta rede, com 20 % de margem.
+  document.addEventListener('np:estado', ({ detail: { debito } }) => {
+    if (debito) for (const li of lista.children) li.querySelector('.cartao__selo').hidden = !(debito >= li.precisa * 1.2);
+  });
 
   fetch(CONFIG.catalogo)
     .then((r) => r.json())

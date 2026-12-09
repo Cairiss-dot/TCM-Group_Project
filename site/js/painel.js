@@ -107,5 +107,21 @@
     traco((h) => y(h.kbps), '--texto', false);
   }
 
+  // ===== Segments a chegar =====
+  // Código predefinido do dash.js: o evento de cada pedido HTTP terminado, com tamanho e tempos.
+  // Código criado por nós: mostra os últimos 4 segments (o que chegou, quanto pesa e quanto demorou).
+  const recebidos = $('segments');
+  player.on(eventos.FRAGMENT_LOADING_COMPLETED, ({ request: r }) => {
+    if (!r || r.type !== 'MediaSegment' || !r.bytesLoaded) return;
+    const d = player.getBitrateInfoListFor(r.mediaType)[r.quality];
+    const nome = r.mediaType === 'video' && d ? `vídeo ${nominal(d)}p` : `áudio ${d ? Math.round(d.bitrate / 1000) : ''} kbit/s`;
+    const s = (r.requestEndDate - r.requestStartDate) / 1000;
+    const li = document.createElement('li');
+    li.textContent = `${nome}, n.º ${r.index + 1}: ${num(r.bytesLoaded / 1024, 0)} KB em ${num(s, 2)} s`;
+    recebidos.prepend(li);
+    while (recebidos.children.length > 4) recebidos.lastChild.remove();
+  });
+  document.addEventListener('np:carregado', () => recebidos.replaceChildren());
+
   setInterval(atualizar, CONFIG.painelIntervaloMs);
 })();

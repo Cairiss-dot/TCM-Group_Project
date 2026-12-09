@@ -15,11 +15,11 @@
   // ===== Cenário, deduzido das condições do teste =====
   // Código criado por nós, por esta ordem:
   //   Poupança ligada                                  C2, poucos dados
-  //   rede mudou a meio, a começar em R1 ou R2         C5, do Wi-Fi para o 4G
+  //   rede mudou a meio, a começar numa rede de casa   C5, do Wi-Fi para o 4G
   //   camada H.264 escolhida à mão (sem AV1 nem HEVC)  C3, telemóvel antigo
-  //   rede R1 ou R2                                    C4, fibra em casa
+  //   rede de casa (R1, R2, R8 e R9)                   C4, fibra em casa
   //   as outras (R3 a R7, ou a rede a cair)            C1, aula no comboio
-  const boa = (id) => id === 'R1' || id === 'R2';
+  const boa = (id) => ['R1', 'R2', 'R8', 'R9'].includes(id);
   const cenario = () => {
     const redes = s.rede.split('>');
     const id = s.poupanca ? 'C2' : redes.length > 1 && boa(redes[0]) ? 'C5' : s.so_h264 ? 'C3' : boa(redes[0]) ? 'C4' : 'C1';

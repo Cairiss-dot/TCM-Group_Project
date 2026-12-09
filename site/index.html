@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nunca Parar</title>
-  <link rel="stylesheet" href="css/estilo.css?v=34">
+  <link rel="stylesheet" href="css/estilo.css?v=36">
 </head>
 <body>
 
@@ -13,6 +13,7 @@
       <a class="logotipo" href="#catalogo">Nunca Parar</a>
       <a class="voltar" href="#catalogo">Catálogo</a>
       <a class="voltar" href="resultados.html">Resultados</a>
+      <a class="voltar" href="como-funciona.html">Como funciona</a>
       <div class="cabecalho__acoes">
         <span class="indicador-rede" data-estado="boa" id="indicador-rede">Rede: boa</span>
         <label class="interruptor">
@@ -92,6 +93,7 @@
         <div><dt>Bitrate</dt><dd id="p-bitrate">sem dados</dd></div>
         <div><dt>Qualidade (VMAF)</dt><dd id="p-vmaf">sem dados</dd></div>
         <div><dt>Débito da rede</dt><dd id="p-debito">sem dados</dd></div>
+        <div><dt>Ligação real</dt><dd id="p-ligacao">sem dados</dd></div>
         <div><dt>Buffer</dt><dd id="p-buffer">sem dados</dd></div>
         <div><dt>Modo</dt><dd id="p-modo">Auto (BOLA)</dd></div>
         <div><dt>Paragens</dt><dd id="p-paragens">0</dd></div>
@@ -112,6 +114,10 @@
         <figcaption>Últimos 60 s</figcaption>
         <canvas id="grafico" width="352" height="120" aria-label="Gráfico do bitrate do vídeo e do débito da rede"></canvas>
       </figure>
+      <div class="painel__segments">
+        <p>Últimos segments recebidos</p>
+        <ol id="segments"></ol>
+      </div>
     </aside>
 
     <section class="seguir" id="catalogo" aria-label="A seguir">
@@ -124,13 +130,13 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.mediaplayer.min.js"></script>
-  <script src="js/config.js?v=34"></script>
-  <script src="js/rede.js?v=34"></script>
-  <script src="js/player.js?v=34"></script>
-  <script src="js/painel.js?v=34"></script>
-  <script src="js/avisos.js?v=34"></script>
-  <script src="js/poupanca.js?v=34"></script>
-  <script src="js/metricas.js?v=34"></script>
-  <script src="js/catalogo.js?v=34"></script>
+  <script src="js/config.js?v=36"></script>
+  <script src="js/rede.js?v=36"></script>
+  <script src="js/player.js?v=36"></script>
+  <script src="js/painel.js?v=36"></script>
+  <script src="js/avisos.js?v=36"></script>
+  <script src="js/poupanca.js?v=36"></script>
+  <script src="js/metricas.js?v=36"></script>
+  <script src="js/catalogo.js?v=36"></script>
 </body>
 </html>

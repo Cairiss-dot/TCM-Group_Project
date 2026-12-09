@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nunca Parar: como funciona</title>
+  <link rel="stylesheet" href="css/estilo.css?v=36">
+</head>
+<body>
+
+  <header class="cabecalho">
+    <div class="cabecalho__interior">
+      <a class="logotipo" href="index.html">Nunca Parar</a>
+      <a class="voltar" href="index.html">Player</a>
+      <a class="voltar" href="resultados.html">Resultados</a>
+      <a class="voltar ativo" href="como-funciona.html">Como funciona</a>
+    </div>
+  </header>
+
+  <main class="resultados">
+
+    <section>
+      <h1>Como funciona</h1>
+      <p class="informacao__meta">O trajeto de um vídeo, desde o ficheiro original até ao ecrã, numa rede best effort.</p>
+    </section>
+
+    <section class="tabela-sessoes">
+      <h2 class="compressao__titulo">O trajeto do vídeo</h2>
+      <ol class="trajeto">
+        <li><b>1. Original</b><span>Vídeo com som, sem perdas visíveis (até 4K). Escolhido por medições objetivas: simples, normal, movimento, cortes e complexo.</span><small>originais</small></li>
+        <li><b>2. Compressão</b><span>O FFmpeg reduz cada vídeo a 5 degraus (240p a 1080p) em 3 codecs: H.264 &amp; AAC, AV1 &amp; Opus e HEVC &amp; AAC.</span><small>FFmpeg, x264, SVT-AV1, x265</small></li>
+        <li><b>3. Segments DASH</b><span>Cada degrau é cortado em segments de 6 s, com uma imagem IDR a cada 2 s, e descrito num manifesto (.mpd).</span><small>MPEG-DASH</small></li>
+        <li><b>4. Media server</b><span>Os ficheiros ficam num servidor HTTP comum. Cada segment é pedido como um ficheiro.</span><small>Vercel</small></li>
+        <li><b>5. Rede</b><span>A rede simulada limita o débito, junta latência com jitter e perdas, como uma rede best effort.</span><small>sw.js (service worker)</small></li>
+        <li><b>6. Player e ABR</b><span>Mede o débito e o buffer e escolhe o degrau do próximo segment (BOLA). Escolhe também o codec pelo aparelho e passa a só áudio se a rede não chegar.</span><small>dash.js, player.js</small></li>
+        <li><b>7. Ecrã</b><span>O browser descodifica e mostra. O painel mostra o que chegou, e as métricas de cada sessão vão para a base de dados.</span><small>Media Source Extensions</small></li>
+      </ol>
+      <p class="informacao__meta">No player, a lista "Últimos segments recebidos" mostra este trajeto ao vivo: cada segment que chega, o degrau, o tamanho e o tempo que demorou.</p>
+    </section>
+
+    <section class="tabela-sessoes">
+      <div class="resultados__topo">
+        <h2 class="compressao__titulo">Quanto se comprime, e com que qualidade</h2>
+        <div class="filtros"><label>Vídeo <select id="video"></select></label></div>
+      </div>
+      <p class="informacao__meta">Para cada degrau: o débito sem compressão (4:2:0 com 8 bits, 12 bits por píxel), o débito de cada codec e a qualidade medida face ao original (VMAF de 0 a 100).</p>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>Degrau</th><th class="n">Sem compressão</th><th class="n">H.264</th><th class="n">AV1</th><th class="n">HEVC</th></tr></thead>
+          <tbody id="ladder"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tabela-sessoes">
+      <h2 class="compressao__titulo">Os comandos usados</h2>
+      <p class="informacao__meta">Compressão e empacotamento de cada vídeo numa só leitura do original (versão resumida do script ferramentas/codificar.sh).</p>
+      <pre class="codigo">ffmpeg -i original -filter_complex "[0:v]split=5[v0]...[v4]; [v0]scale=426:-2[s0] ... [v4]scale=1920:-2[s4]" \
+  -map "[s0]" -maxrate:v:0 140k  -bufsize:v:0 280k  ... -map "[s4]" -maxrate:v:4 4500k -bufsize:v:4 9000k \
+  -c:v libx264 -crf 23 -g 48 -sc_threshold 0 -bf 3          # H.264 (AV1: libsvtav1 -crf 35; HEVC: libx265 -crf 28)
+  -map 0:a -b:a:0 32k -map 0:a -b:a:1 128k -c:a aac         # áudio (na camada AV1: libopus)
+  -f dash -seg_duration 6 manifest.mpd                      # segments DASH de 6 s</pre>
+      <p class="informacao__meta">Medição da qualidade de cada degrau, ampliado a 1920 de largura e comparado com o original (ferramentas/medir-qualidade.sh):</p>
+      <pre class="codigo">ffmpeg -i degrau.mp4 -i original -filter_complex "[0:v]scale=1920:-2[d];[1:v]scale=1920:-2[r];[d][r]libvmaf" -f null -</pre>
+    </section>
+
+  </main>
+
+  <script src="js/config.js?v=36"></script>
+  <script src="js/como-funciona.js?v=36"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ window.CONFIG = {
   guardarIntervaloMs: 10000,   // a sessão em curso é guardada e enviada de 10 em 10 s
   versaoMedia: 3,              // aumentar quando os vídeos forem codificados de novo (miniaturas em cache)
   estrategiaAbr: 'abrDynamic', // débito no arranque, buffer (BOLA) depois: relatório MS1, ponto 6
+  recomendarVmaf: 80,          // recomendação: o vídeo cabe na rede com um degrau de VMAF 80 ou mais
   arranqueKbps: 400,           // o primeiro segment pede-se num degrau baixo, para arrancar depressa (RNF1)
   bitsPorPixel: 12,            // 4:2:0 com 8 bits, para o cartão de compressão (ponto 1)
   painelIntervaloMs: 1000,
@@ -18,12 +19,14 @@ window.CONFIG = {
   // Camadas de codec (RF2 e RF4): o manifesto de cada uma, na pasta de cada vídeo.
   camadas: { h264: 'manifest.mpd', av1: 'av1.mpd', hevc: 'hevc.mpd' },
   soAudioBufferS: 4,           // modo só áudio automático (RF6): com o buffer abaixo disto e débito abaixo do 240p
-  // Rede simulada (sw.js): nome, débito em kbit/s (0 é sem limite) e latência em ms.
-  // O R6 alterna entre os dois débitos a cada oscilacaoS segundos; o R7 é o critério do RF6.
+  // Rede simulada (sw.js): nome, débito em kbit/s (0 é sem limite), latência em ms e perdas em %.
+  // O R6 alterna entre os dois débitos a cada oscilacaoS segundos; o R7 é o critério do RF6;
+  // o R8 e o R9 são os do RNF2 (perdas de 1 a 5 %, e 10 % só para registar).
   redes: {
     R1: ['Fibra em casa', 0, 5], R2: ['4G bom', 10000, 50], R3: ['4G fraco', 2000, 100],
     R4: ['3G na rua', 750, 200], R5: ['Túnel', 300, 300], R6: ['Oscilante', [2000, 300], 100],
-    R7: ['Quase sem rede', 100, 400]
+    R7: ['Quase sem rede', 100, 400], R8: ['Wi-Fi com 3 % de perdas', 5000, 30, 3],
+    R9: ['Wi-Fi com 10 % de perdas', 5000, 30, 10]
   },
   oscilacaoS: 20,
   // Cenários do relatório: não mudam nada na plataforma, são deduzidos sozinhos (js/metricas.js).
