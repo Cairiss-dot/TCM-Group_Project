@@ -332,3 +332,34 @@ svg { width: 20px; height: 20px; }
   .coluna-lateral > :nth-child(3) { order: 6; }
 }
 @media (max-width: 820px) { :root { --lateral-l: 0px; } }
+
+/* ===== Qualquer ecrã e orientação =====
+   Código criado por nós: o conteúdo usa a largura toda (centrado em ecrãs muito grandes),
+   a coluna técnica cresce com o ecrã e o vídeo nunca passa da altura visível. */
+.pagina { max-width: 2400px; margin-inline: auto; grid-template-columns: minmax(0, 1fr) clamp(340px, 24vw, 460px); }
+.catalogo, .resultados { max-width: 1920px; margin-inline: auto; width: 100%; }
+.leitor__video { max-height: calc(100dvh - var(--cabecalho-a) - 150px); }
+@media (min-width: 1700px) { .grelha { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .pagina { grid-template-columns: minmax(0, 1fr); } .leitor__video { max-height: calc(100dvh - var(--cabecalho-a) - 40px); } }
+@media (max-width: 820px) { .leitor__video { max-height: calc(100dvh - var(--cabecalho-a) - 64px); } }
+/* Telemóvel na horizontal: ecrã baixo, o vídeo ocupa a altura disponível e a barra de baixo sai. */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --cabecalho-a: 52px; }
+  .cabecalho { padding-block: 8px; }
+  .separadores { display: none; }
+  body { padding-bottom: 0; }
+  .leitor__video { max-height: calc(100dvh - var(--cabecalho-a)); border-radius: 0; }
+  .destaque { min-height: 0; height: auto; }
+}
+/* O vídeo encolhe na largura quando a altura limita, para manter 16:9 sem barras. */
+.leitor__video { --video-a: calc(100dvh - var(--cabecalho-a) - 150px); max-height: var(--video-a); width: min(100%, calc(var(--video-a) * 16 / 9)); }
+@media (max-width: 1100px) { .leitor__video { --video-a: calc(100dvh - var(--cabecalho-a) - 40px); } }
+@media (max-width: 820px) { .leitor__video { --video-a: calc(100dvh - var(--cabecalho-a) - 64px); } }
+@media (orientation: landscape) and (max-height: 520px) { .leitor__video { --video-a: calc(100dvh - var(--cabecalho-a)); } }
+/* Tablet: o estado e o gráfico lado a lado, logo abaixo do vídeo. */
+@media (min-width: 821px) and (max-width: 1100px) {
+  .pagina { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leitor, .informacao, .compressao, .painel__teste, .seguir { grid-column: 1 / -1; }
+}
+/* Telemóvel: o gráfico vem logo a seguir ao vídeo e ao título. */
+@media (max-width: 820px) { .bastidores { order: 3; } .painel { order: 4; } }
