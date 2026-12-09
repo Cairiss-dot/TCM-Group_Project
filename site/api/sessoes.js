@@ -1,5 +1,5 @@
 // ===== Base de dados das sessões (função da Vercel) =====
-// GET devolve todas as sessões de teste; POST guarda uma sessão nova.
+// GET devolve todas as sessões de teste; POST guarda uma sessão, ou atualiza-a se o id já existir.
 // A base de dados é um Redis da Upstash, ligado ao projeto no painel da Vercel
 // (Storage), que cria sozinho as variáveis com o endereço e a chave.
 
@@ -7,6 +7,7 @@
 const TEXTO = ['id', 'data', 'video', 'titulo', 'tipo', 'rede', 'camada', 'cenario', 'degrau_mais_usado'];
 const NUMERO = ['arranque_s', 'paragens', 'parado_s', 'mudancas', 'so_audio_s', 'reacao_s', 'reacao_ecra_s',
   'visto_s', 'bitrate_medio_kbps', 'vmaf_medio'];
+const TABELA = 'np-sessoes-v2';
 const limpar = (s) => {
   const certo = (k, padrao) => typeof s[k] === 'string' && padrao.test(s[k]);
   if (!s || !certo('id', /^\w{1,20}$/) || !certo('video', /^T\d$/) || !certo('rede', /^R\d(>R\d)*$/) ||
@@ -18,7 +19,8 @@ const limpar = (s) => {
 };
 
 // Código predefinido da Upstash (API REST do Redis): já existe, apenas é usada.
-// Cada pedido é um comando Redis em JSON: RPUSH junta ao fim da lista, LRANGE lê a lista.
+// Cada pedido é um comando Redis em JSON. As sessões ficam numa tabela (hash) com o id como chave:
+// HSET grava ou substitui, HVALS lê todas. A lista antiga (np-sessoes) continua a ser lida.
 // Código criado por nós: aceita o prefixo que a Vercel der às variáveis (KV_, UPSTASH_REDIS_, ...),
 // desde que acabem em REST_API_URL ou REST_URL (e o mesmo para o TOKEN), sem ser a de só leitura.
 const variavel = (fim) => Object.entries(process.env)
@@ -36,14 +38,14 @@ const redis = async (...comando) => {
 module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
-      const lista = await redis('LRANGE', 'np-sessoes', '0', '-1');
-      return res.status(200).json(lista.map((t) => JSON.parse(t)));
+      const lista = [...await redis('LRANGE', 'np-sessoes', '0', '-1'), ...await redis('HVALS', TABELA)];
+      return res.status(200).json([...new Map(lista.map((t) => JSON.parse(t)).map((s) => [s.id, s])).values()]);
     }
     if (req.method === 'POST') {
       const sessao = limpar(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
       if (!sessao) return res.status(400).json({ erro: 'sessão inválida' });
-      await redis('RPUSH', 'np-sessoes', JSON.stringify(sessao));
-      await redis('LTRIM', 'np-sessoes', '-5000', '-1'); // guarda no máximo as últimas 5000
+      if (await redis('HLEN', TABELA) >= 5000) return res.status(507).json({ erro: 'base de dados cheia' });
+      await redis('HSET', TABELA, sessao.id, JSON.stringify(sessao));
       return res.status(201).json({ ok: true });
     }
     res.status(405).json({ erro: 'método não permitido' });

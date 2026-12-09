@@ -38,19 +38,26 @@
     t0 = agora(); parado = 0; descida = null; kbpsRede = rede.kbps;
     cenario();
   };
-  const fechar = () => {
-    if (!s || !s.segundos) return (s = null); // só guarda sessões em que o vídeo chegou a tocar
-    const { segundos, soma_kbps, degraus, vmaf_soma, vmaf_n, so_h264, poupanca, ...resto } = s;
+  // Guarda a sessão como está agora: a cada 10 s, quando a página fica escondida e no fim.
+  // O id não muda, por isso cada envio atualiza o mesmo registo (no browser e na base de dados);
+  // assim uma sessão não se perde se a página for fechada de repente (sobretudo no telemóvel).
+  const guardar = () => {
+    if (!s || !s.segundos || s.segundos === s.enviados) return; // só sessões que chegaram a tocar
+    s.enviados = s.segundos;
+    const { segundos, enviados, soma_kbps, degraus, vmaf_soma, vmaf_n, so_h264, poupanca, ...resto } = s;
     const sessao = { ...resto, cenario: cenario(), poupanca, visto_s: segundos, parado_s: r1(resto.parado_s),
       bitrate_medio_kbps: Math.round(soma_kbps / Math.max(1, segundos)),
       vmaf_medio: vmaf_n ? r1(vmaf_soma / vmaf_n) : null,
       degrau_mais_usado: Object.keys(degraus).sort((a, b) => degraus[b] - degraus[a])[0] || null };
-    localStorage.setItem(CHAVE, JSON.stringify([...JSON.parse(localStorage.getItem(CHAVE) || '[]'), sessao]));
+    const locais = JSON.parse(localStorage.getItem(CHAVE) || '[]').filter((x) => x.id !== sessao.id);
+    localStorage.setItem(CHAVE, JSON.stringify([...locais, sessao]));
     // Código predefinido do browser (sendBeacon): envia mesmo quando a página está a fechar.
     // Sem servidor (por exemplo no servidor local), o envio falha e a cópia no browser fica.
     navigator.sendBeacon(CONFIG.api, new Blob([JSON.stringify(sessao)], { type: 'application/json' }));
-    s = null;
   };
+  const fechar = () => { guardar(); s = null; };
+  setInterval(guardar, CONFIG.guardarIntervaloMs);
+  document.addEventListener('visibilitychange', () => document.hidden && guardar());
   document.addEventListener('np:carregado', () => { fechar(); abrir(); });
   // Mudar a rede ou a camada antes de o vídeo tocar recomeça a sessão nas novas condições,
   // para o arranque também ser medido nelas (não é preciso voltar a clicar no vídeo).

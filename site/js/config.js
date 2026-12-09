@@ -4,6 +4,7 @@
 window.CONFIG = {
   catalogo: 'catalogo.json',
   api: 'api/sessoes',          // base de dados comum das sessões de teste (função da Vercel)
+  guardarIntervaloMs: 10000,   // a sessão em curso é guardada e enviada de 10 em 10 s
   versaoMedia: 3,              // aumentar quando os vídeos forem codificados de novo (miniaturas em cache)
   estrategiaAbr: 'abrDynamic', // débito no arranque, buffer (BOLA) depois: relatório MS1, ponto 6
   arranqueKbps: 400,           // o primeiro segment pede-se num degrau baixo, para arrancar depressa (RNF1)
