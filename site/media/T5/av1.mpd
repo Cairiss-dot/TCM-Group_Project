@@ -6,64 +6,65 @@
 	profiles="urn:mpeg:dash:profile:isoff-live:2011"
 	type="static"
 	mediaPresentationDuration="PT1M0.0S"
-	maxSegmentDuration="PT6.0S"
-	minBufferTime="PT12.0S">
+	maxSegmentDuration="PT2.0S"
+	minBufferTime="PT4.0S">
 	<ProgramInformation>
 	</ProgramInformation>
 	<ServiceDescription id="0">
 	</ServiceDescription>
 	<Period id="0" start="PT0.0S">
-		<AdaptationSet id="0" contentType="video" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true" frameRate="19001/317" maxWidth="1920" maxHeight="1080" par="16:9">
+		<AdaptationSet id="0" contentType="video" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true" frameRate="19001/317" maxWidth="1920" maxHeight="1080" par="16:9" lang="und">
 			<Representation id="0" mimeType="video/mp4" codecs="av01.0.01M.08" bandwidth="142375" width="426" height="240" sar="640:639">
 				<SegmentTemplate timescale="19001" initialization="av1-init-$RepresentationID$.m4s" media="av1-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="114120" r="8" />
-						<S d="113169" />
+						<S t="0" d="38040" r="28" />
+						<S d="37089" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
 			<Representation id="1" mimeType="video/mp4" codecs="av01.0.04M.08" bandwidth="426515" width="640" height="360" sar="1:1">
 				<SegmentTemplate timescale="19001" initialization="av1-init-$RepresentationID$.m4s" media="av1-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="114120" r="8" />
-						<S d="113169" />
+						<S t="0" d="38040" r="28" />
+						<S d="37089" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
 			<Representation id="2" mimeType="video/mp4" codecs="av01.0.05M.08" bandwidth="850035" width="854" height="480" sar="1280:1281">
 				<SegmentTemplate timescale="19001" initialization="av1-init-$RepresentationID$.m4s" media="av1-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="114120" r="8" />
-						<S d="113169" />
+						<S t="0" d="38040" r="28" />
+						<S d="37089" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
 			<Representation id="3" mimeType="video/mp4" codecs="av01.0.08M.08" bandwidth="1866611" width="1280" height="720" sar="1:1">
 				<SegmentTemplate timescale="19001" initialization="av1-init-$RepresentationID$.m4s" media="av1-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="114120" r="8" />
-						<S d="113169" />
+						<S t="0" d="38040" r="28" />
+						<S d="37089" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
 			<Representation id="4" mimeType="video/mp4" codecs="av01.0.09M.08" bandwidth="5055196" width="1920" height="1080" sar="1:1">
 				<SegmentTemplate timescale="19001" initialization="av1-init-$RepresentationID$.m4s" media="av1-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="114120" r="8" />
-						<S d="113169" />
+						<S t="0" d="38040" r="28" />
+						<S d="37089" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
 		</AdaptationSet>
-		<AdaptationSet id="1" contentType="audio" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true" lang="eng">
+		<AdaptationSet id="1" contentType="audio" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true">
 			<Representation id="5" mimeType="audio/webm" codecs="opus" bandwidth="32000" audioSamplingRate="48000">
 				<AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2" />
 				<SegmentTemplate timescale="1000" initialization="av1-init-$RepresentationID$.m4s" media="av1-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="15" d="6000" r="4" />
-						<S d="6012" />
-						<S d="6000" r="2" />
-						<S d="5987" />
+						<S t="0" d="1993" />
+						<S d="2000" r="13" />
+						<S d="2012" />
+						<S d="2000" r="12" />
+						<S d="1980" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
@@ -71,10 +72,11 @@
 				<AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2" />
 				<SegmentTemplate timescale="1000" initialization="av1-init-$RepresentationID$.m4s" media="av1-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="15" d="6000" r="4" />
-						<S d="6012" />
-						<S d="6000" r="2" />
-						<S d="5987" />
+						<S t="0" d="1993" />
+						<S d="2000" r="13" />
+						<S d="2012" />
+						<S d="2000" r="12" />
+						<S d="1980" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>

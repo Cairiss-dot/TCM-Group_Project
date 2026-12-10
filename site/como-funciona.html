@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/estilo.css?v=42">
+  <link rel="stylesheet" href="css/estilo.css?v=43">
 </head>
 <body data-vista="como">
 
@@ -47,7 +47,7 @@
       <ol class="trajeto">
         <li><b>1. Original</b><span>Vídeo com som, sem perdas visíveis (até 4K). Escolhido por medições objetivas: simples, normal, movimento, cortes e complexo.</span><small>originais</small></li>
         <li><b>2. Compressão</b><span>O FFmpeg reduz cada vídeo a 5 degraus (240p a 1080p) em 3 codecs: H.264 &amp; AAC, AV1 &amp; Opus e HEVC &amp; AAC.</span><small>FFmpeg, x264, SVT-AV1, x265</small></li>
-        <li><b>3. Segments DASH</b><span>Cada degrau é cortado em segments de 6 s, com uma imagem IDR a cada 2 s, e descrito num manifesto (.mpd).</span><small>MPEG-DASH</small></li>
+        <li><b>3. Segments DASH</b><span>Cada degrau é cortado em segments de 2 s, cada um a começar numa imagem IDR, e descrito num manifesto (.mpd).</span><small>MPEG-DASH</small></li>
         <li><b>4. Media server</b><span>Os ficheiros ficam num servidor HTTP comum. Cada segment é pedido como um ficheiro.</span><small>Vercel</small></li>
         <li><b>5. Rede</b><span>A rede simulada limita o débito, junta latência com jitter e perdas, como uma rede best effort.</span><small>sw.js (service worker)</small></li>
         <li><b>6. Player e ABR</b><span>Mede o débito e o buffer e escolhe o degrau do próximo segment (BOLA). Escolhe também o codec pelo aparelho e passa a só áudio se a rede não chegar.</span><small>dash.js, player.js</small></li>
@@ -77,7 +77,7 @@
   -map "[s0]" -maxrate:v:0 140k  -bufsize:v:0 280k  ... -map "[s4]" -maxrate:v:4 4500k -bufsize:v:4 9000k \
   -c:v libx264 -crf 23 -g 48 -sc_threshold 0 -bf 3          # H.264 (AV1: libsvtav1 -crf 35; HEVC: libx265 -crf 28)
   -map 0:a -b:a:0 32k -map 0:a -b:a:1 128k -c:a aac         # áudio (na camada AV1: libopus)
-  -f dash -seg_duration 6 manifest.mpd                      # segments DASH de 6 s</pre>
+  -f dash -seg_duration 2 manifest.mpd                      # segments DASH de 2 s</pre>
       <p class="informacao__meta">Medição da qualidade de cada degrau, ampliado a 1920 de largura e comparado com o original (ferramentas/medir-qualidade.sh):</p>
       <pre class="codigo">ffmpeg -i degrau.mp4 -i original -filter_complex "[0:v]scale=1920:-2[d];[1:v]scale=1920:-2[r];[d][r]libvmaf" -f null -</pre>
     </section>
@@ -91,7 +91,7 @@
     <a href="como-funciona.html" data-para="como"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Como funciona</a>
   </nav>
 
-  <script src="js/config.js?v=42"></script>
-  <script src="js/como-funciona.js?v=42"></script>
+  <script src="js/config.js?v=43"></script>
+  <script src="js/como-funciona.js?v=43"></script>
 </body>
 </html>

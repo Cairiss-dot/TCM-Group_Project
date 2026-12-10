@@ -43,7 +43,7 @@ Com FFmpeg, uma leitura do original para os 5 degraus de cada camada:
 
 - **Vídeo:** CRF com teto por degrau (140, 400, 800, 1600 e 4500 kbit/s), uma IDR a cada 2 s, sem IDR nos cortes de cena. x264 com CRF 23, SVT-AV1 com CRF 35, x265 com CRF 28.
 - **Áudio:** 32 e 128 kbit/s (AAC, ou Opus na camada AV1).
-- **Empacotamento:** MPEG-DASH, com segments de 6 s.
+- **Empacotamento:** MPEG-DASH, com segments de 2 s (cada um começa numa imagem IDR).
 - **Qualidade:** VMAF e PSNR de cada degrau, medidos face ao original ampliado a 1920 de largura.
 
 Os números de cada vídeo estão na página "Como funciona".

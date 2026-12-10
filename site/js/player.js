@@ -14,7 +14,7 @@
   // Código criado por nós: cada pedido leva o perfil da rede simulada (js/rede.js e sw.js).
   player.extend('RequestModifier', () => ({ modifyRequestHeader: (x) => x, modifyRequestURL: (u) => NP.redeUrl(u) }), true);
   player.initialize(video, null, false);
-  // Código criado por nós: o dash.js guarda até 30 s quando está no degrau mais alto; limitamos a 12 s
+  // Código criado por nós: o dash.js guarda até 30 s quando está no degrau mais alto; limitamos a 8 s
   // em todos os degraus, para a qualidade no ecrã reagir mais depressa a uma descida da rede.
   player.updateSettings({ streaming: { buffer: { stableBufferTime: CONFIG.bufferS, bufferTimeAtTopQuality: CONFIG.bufferS,
     bufferTimeAtTopQualityLongForm: CONFIG.bufferS } } });
@@ -110,6 +110,18 @@
       trocou = Date.now();
       recarregar();
     }
+  });
+
+  // ===== Áudio leve com a rede fraca =====
+  // Código predefinido do dash.js: o limite máximo de débito do ABR, aqui só para o áudio.
+  // Código criado por nós: abaixo de 800 kbit/s o áudio de 128 kbit/s levaria quase metade da ligação;
+  // fica no degrau de 32 kbit/s e o resto vai para o vídeo. Volta ao normal quando a rede melhora.
+  let audioLimitado = false;
+  document.addEventListener('np:estado', ({ detail: { debito } }) => {
+    const limitar = Boolean(debito) && debito < CONFIG.redeMediaKbps;
+    if (!debito || limitar === audioLimitado) return;
+    audioLimitado = limitar;
+    player.updateSettings({ streaming: { abr: { maxBitrate: { audio: limitar ? CONFIG.audioFracoKbps : -1 } } } });
   });
 
   // ===== Reproduzir e pausa =====

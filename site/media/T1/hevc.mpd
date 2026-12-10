@@ -6,73 +6,82 @@
 	profiles="urn:mpeg:dash:profile:isoff-live:2011"
 	type="static"
 	mediaPresentationDuration="PT1M0.0S"
-	maxSegmentDuration="PT6.0S"
-	minBufferTime="PT12.1S">
+	maxSegmentDuration="PT2.0S"
+	minBufferTime="PT4.1S">
 	<ProgramInformation>
 	</ProgramInformation>
 	<ServiceDescription id="0">
 	</ServiceDescription>
 	<Period id="0" start="PT0.0S">
-		<AdaptationSet id="0" contentType="video" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true" frameRate="60/1" maxWidth="1920" maxHeight="1080" par="16:9">
-			<Representation id="0" mimeType="video/mp4" codecs="hvc1.1.6.L63.90" bandwidth="48063" width="426" height="240" sar="640:639">
+		<AdaptationSet id="0" contentType="video" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true" frameRate="60/1" maxWidth="1920" maxHeight="1080" par="16:9" lang="und">
+			<Representation id="0" mimeType="video/mp4" codecs="" bandwidth="48063" width="426" height="240" sar="640:639">
 				<SegmentTemplate timescale="15360" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="91392" />
-						<S d="92160" r="7" />
-						<S d="92928" />
+						<S t="0" d="29952" />
+						<S d="30720" r="27" />
+						<S d="31488" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="1" mimeType="video/mp4" codecs="hvc1.1.6.L90.90" bandwidth="78781" width="640" height="360" sar="1:1">
+			<Representation id="1" mimeType="video/mp4" codecs="" bandwidth="78781" width="640" height="360" sar="1:1">
 				<SegmentTemplate timescale="15360" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="91392" />
-						<S d="92160" r="7" />
-						<S d="92928" />
+						<S t="0" d="29952" />
+						<S d="30720" r="27" />
+						<S d="31488" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="2" mimeType="video/mp4" codecs="hvc1.1.6.L93.90" bandwidth="118833" width="854" height="480" sar="1280:1281">
+			<Representation id="2" mimeType="video/mp4" codecs="" bandwidth="118833" width="854" height="480" sar="1280:1281">
 				<SegmentTemplate timescale="15360" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="91392" />
-						<S d="92160" r="7" />
-						<S d="92928" />
+						<S t="0" d="29952" />
+						<S d="30720" r="27" />
+						<S d="31488" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="3" mimeType="video/mp4" codecs="hvc1.1.6.L120.90" bandwidth="197528" width="1280" height="720" sar="1:1">
+			<Representation id="3" mimeType="video/mp4" codecs="" bandwidth="197528" width="1280" height="720" sar="1:1">
 				<SegmentTemplate timescale="15360" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="91392" />
-						<S d="92160" r="7" />
-						<S d="92928" />
+						<S t="0" d="29952" />
+						<S d="30720" r="27" />
+						<S d="31488" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="4" mimeType="video/mp4" codecs="hvc1.1.6.L123.90" bandwidth="315266" width="1920" height="1080" sar="1:1">
+			<Representation id="4" mimeType="video/mp4" codecs="" bandwidth="315266" width="1920" height="1080" sar="1:1">
 				<SegmentTemplate timescale="15360" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="91392" />
-						<S d="92160" r="7" />
-						<S d="92928" />
+						<S t="0" d="29952" />
+						<S d="30720" r="27" />
+						<S d="31488" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
 		</AdaptationSet>
-		<AdaptationSet id="1" contentType="audio" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true">
+		<AdaptationSet id="1" contentType="audio" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true" lang="und">
 			<Representation id="5" mimeType="audio/mp4" codecs="mp4a.40.2" bandwidth="32000" audioSamplingRate="48000">
 				<AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2" />
 				<SegmentTemplate timescale="48000" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="284672" />
-						<S d="287744" r="1" />
-						<S d="288768" />
-						<S d="287744" r="2" />
-						<S d="288768" />
-						<S d="287744" />
-						<S d="288768" />
-						<S d="2560" />
+						<S t="0" d="92160" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" />
+						<S d="3584" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
@@ -80,14 +89,23 @@
 				<AudioChannelConfiguration schemeIdUri="urn:mpeg:dash:23003:3:audio_channel_configuration:2011" value="2" />
 				<SegmentTemplate timescale="48000" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
-						<S t="0" d="284672" />
-						<S d="287744" r="1" />
-						<S d="288768" />
-						<S d="287744" r="2" />
-						<S d="288768" />
-						<S d="287744" />
-						<S d="288768" />
-						<S d="2560" />
+						<S t="0" d="92160" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" r="2" />
+						<S d="95232" />
+						<S d="96256" />
+						<S d="3584" />
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>

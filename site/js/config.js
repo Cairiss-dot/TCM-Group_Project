@@ -8,7 +8,8 @@ window.CONFIG = {
   versaoMedia: 3,              // aumentar quando os vídeos forem codificados de novo (miniaturas em cache)
   estrategiaAbr: 'abrDynamic', // débito no arranque, buffer (BOLA) depois: relatório MS1, ponto 6
   recomendarVmaf: 80,          // recomendação: o vídeo cabe na rede com um degrau de VMAF 80 ou mais
-  bufferS: 12,                 // buffer alvo, também com a melhor qualidade: 2 segments, o minBufferTime do manifesto
+  bufferS: 8,                  // buffer alvo, também com a melhor qualidade: 4 segments de 2 s
+  audioFracoKbps: 40,          // com a rede fraca, o áudio fica no degrau de 32 kbit/s para deixar débito ao vídeo
   arranqueKbps: 400,           // o primeiro segment pede-se num degrau baixo, para arrancar depressa (RNF1)
   bitsPorPixel: 12,            // 4:2:0 com 8 bits, para o cartão de compressão (ponto 1)
   painelIntervaloMs: 1000,
