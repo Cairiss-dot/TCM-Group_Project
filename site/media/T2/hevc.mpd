@@ -14,7 +14,7 @@
 	</ServiceDescription>
 	<Period id="0" start="PT0.0S">
 		<AdaptationSet id="0" contentType="video" startWithSAP="1" segmentAlignment="true" bitstreamSwitching="true" frameRate="24/1" maxWidth="1920" maxHeight="818" par="54:23" lang="und">
-			<Representation id="0" mimeType="video/mp4" codecs="" bandwidth="76168" width="426" height="182" sar="1638:1633">
+			<Representation id="0" mimeType="video/mp4" codecs="hvc1.1.6.L60.90" bandwidth="76168" width="426" height="182" sar="1638:1633">
 				<SegmentTemplate timescale="12288" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
 						<S t="0" d="23040" />
@@ -42,7 +42,7 @@
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="1" mimeType="video/mp4" codecs="" bandwidth="125409" width="640" height="272" sar="459:460">
+			<Representation id="1" mimeType="video/mp4" codecs="hvc1.1.6.L63.90" bandwidth="125409" width="640" height="272" sar="459:460">
 				<SegmentTemplate timescale="12288" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
 						<S t="0" d="23040" />
@@ -70,7 +70,7 @@
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="2" mimeType="video/mp4" codecs="" bandwidth="196144" width="854" height="364" sar="1404:1403">
+			<Representation id="2" mimeType="video/mp4" codecs="hvc1.1.6.L90.90" bandwidth="196144" width="854" height="364" sar="1404:1403">
 				<SegmentTemplate timescale="12288" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
 						<S t="0" d="23040" />
@@ -98,7 +98,7 @@
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="3" mimeType="video/mp4" codecs="" bandwidth="368312" width="1280" height="546" sar="7371:7360">
+			<Representation id="3" mimeType="video/mp4" codecs="hvc1.1.6.L93.90" bandwidth="368312" width="1280" height="546" sar="7371:7360">
 				<SegmentTemplate timescale="12288" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
 						<S t="0" d="23040" />
@@ -127,7 +127,7 @@
 					</SegmentTimeline>
 				</SegmentTemplate>
 			</Representation>
-			<Representation id="4" mimeType="video/mp4" codecs="" bandwidth="725426" width="1920" height="818" sar="3681:3680">
+			<Representation id="4" mimeType="video/mp4" codecs="hvc1.1.6.L120.90" bandwidth="725426" width="1920" height="818" sar="3681:3680">
 				<SegmentTemplate timescale="12288" initialization="hevc-init-$RepresentationID$.m4s" media="hevc-seg-$RepresentationID$-$Number%05d$.m4s" startNumber="1">
 					<SegmentTimeline>
 						<S t="0" d="23040" />
