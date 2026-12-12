@@ -15,7 +15,7 @@
   // ===== Cenário do MS1, deduzido da sessão (CONFIG.cenario) =====
   const cenario = () => {
     const id = CONFIG.cenario(s);
-    document.getElementById('cenario').textContent = id ? `${id}, ${CONFIG.cenarios[id]}` : 'nenhum';
+    document.getElementById('cenario').textContent = id ? `${id}, ${CONFIG.cenarios[id]}` : '';
     return id;
   };
 

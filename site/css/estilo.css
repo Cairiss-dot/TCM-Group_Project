@@ -199,6 +199,7 @@ select option { background: var(--cartao); color: var(--texto); }
 .painel__teste select { flex: 0 1 62%; min-width: 0; font-size: 12px; }
 .painel__cenario { margin: 0; display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--texto-suave); }
 .painel__cenario b { color: var(--texto); text-align: right; }
+.painel__cenario:has(b:empty) { display: none; }
 .painel__grafico { margin: 0; padding: 8px; border-radius: 10px; background: var(--caixa); display: grid; gap: 8px; }
 .painel__grafico canvas { width: 100%; display: block; }
 .painel__grafico figcaption { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--texto-fraco); }
