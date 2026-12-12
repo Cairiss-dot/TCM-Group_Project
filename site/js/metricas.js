@@ -12,18 +12,10 @@
   const r1 = (v) => Math.round(v * 10) / 10;
   let s = null, t0 = 0, descida = null, kbpsRede = 0, anterior = 0, quando = 0, aParar = false, comecou = false;
 
-  // ===== Cenário, deduzido das condições do teste =====
-  // Código criado por nós, por esta ordem:
-  //   Poupança ligada                                  C2, poucos dados
-  //   rede mudou a meio, a começar numa rede de casa   C5, do Wi-Fi para o 4G
-  //   camada H.264 escolhida à mão (sem AV1 nem HEVC)  C3, telemóvel antigo
-  //   rede de casa (R1, R2, R8 e R9)                   C4, fibra em casa
-  //   as outras (R3 a R7, ou a rede a cair)            C1, aula no comboio
-  const boa = (id) => ['R1', 'R2', 'R8', 'R9'].includes(id);
+  // ===== Cenário do MS1, deduzido da sessão (CONFIG.cenario) =====
   const cenario = () => {
-    const redes = s.rede.split('>');
-    const id = s.poupanca ? 'C2' : redes.length > 1 && boa(redes[0]) ? 'C5' : s.so_h264 ? 'C3' : boa(redes[0]) ? 'C4' : 'C1';
-    document.getElementById('cenario').textContent = `${id}, ${CONFIG.cenarios[id]}`;
+    const id = CONFIG.cenario(s);
+    document.getElementById('cenario').textContent = id ? `${id}, ${CONFIG.cenarios[id]}` : 'nenhum';
     return id;
   };
 
@@ -31,7 +23,7 @@
   const abrir = () => {
     const item = NP.item, rede = NP.redeAtual();
     s = { id: Date.now().toString(36), data: new Date().toISOString(), video: item.id, titulo: item.titulo,
-      tipo: item.tipo, rede: rede.id, camada: NP.camada, so_h264: document.getElementById('camada').value === 'h264',
+      tipo: item.tipo, rede: rede.id, camada: NP.camada,
       poupanca: Boolean(NP.poupanca),
       arranque_s: null, paragens: 0, parado_s: 0, mudancas: 0, segundos: 0, soma_kbps: 0, so_audio_s: 0,
       degraus: {}, vmaf_soma: 0, vmaf_n: 0, reacao_s: null, reacao_ecra_s: null };
@@ -44,7 +36,7 @@
   // Só sessões que chegaram a tocar, e só quando alguma coisa mudou desde o último envio.
   const guardar = () => {
     if (!s || !s.segundos) return;
-    const { segundos, enviado, soma_kbps, degraus, vmaf_soma, vmaf_n, so_h264, poupanca, ...resto } = s;
+    const { segundos, enviado, soma_kbps, degraus, vmaf_soma, vmaf_n, poupanca, ...resto } = s;
     const sessao = { ...resto, cenario: cenario(), poupanca, visto_s: Math.round(segundos), parado_s: r1(resto.parado_s), so_audio_s: Math.round(resto.so_audio_s),
       bitrate_medio_kbps: Math.round(soma_kbps / Math.max(1, segundos)),
       vmaf_medio: vmaf_n ? r1(vmaf_soma / vmaf_n) : null,

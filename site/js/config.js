@@ -31,8 +31,15 @@ window.CONFIG = {
     R9: ['Wi-Fi com 10 % de perdas', 5000, 30, 10]
   },
   oscilacaoS: 20,
-  // Cenários do relatório: não mudam nada na plataforma, são deduzidos sozinhos (js/metricas.js).
-  cenarios: { C1: 'aula no comboio', C2: 'poucos dados', C3: 'telemóvel antigo', C4: 'fibra em casa', C5: 'do Wi-Fi para o 4G' }
+  // Cenários do MS1: não mudam nada na plataforma, são deduzidos da sessão (player e página Resultados).
+  cenarios: { C1: 'aula no comboio', C2: 'poucos dados', C3: 'telemóvel antigo', C4: 'fibra em casa', C5: 'do Wi-Fi para o 4G' },
+  // Código criado por nós, por esta ordem: poupança ligada é C2; sair de casa (R1, R8 ou R9) para a rede móvel é C5;
+  // sem AV1 (H.264 ou HEVC) é C3; fibra é C4; passar por rede móvel fraca ou a oscilar (R3 a R7) é C1; 4G bom ou Wi-Fi parado não é nenhum.
+  cenario: ({ rede, camada, poupanca }) => {
+    const redes = rede.split('>');
+    return poupanca ? 'C2' : redes.length > 1 && ['R1', 'R8', 'R9'].includes(redes[0]) ? 'C5' : camada && camada !== 'av1' ? 'C3'
+      : rede === 'R1' ? 'C4' : redes.some((r) => ['R3', 'R4', 'R5', 'R6', 'R7'].includes(r)) ? 'C1' : '';
+  }
 };
 
 // Espaço comum onde as partes do player partilham o que precisam.

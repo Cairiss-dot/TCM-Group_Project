@@ -23,7 +23,7 @@
 
   function mostrar() {
     const [c, t, k, r] = FILTROS.map((id) => $(id).value);
-    const lista = todas.filter((s) => (!c || s.cenario === c) && (!t || s.tipo === t) && (!k || s.camada === k) &&
+    const lista = todas.filter((s) => (!c || CONFIG.cenario(s) === c) && (!t || s.tipo === t) && (!k || s.camada === k) &&
       (!r || s.rede.split('>').includes(r)));
     $('r-sessoes').textContent = lista.length;
     $('r-arranque').textContent = lista.length ? `${num(media(lista, 'arranque_s'))} s` : 'sem dados';
@@ -38,7 +38,7 @@
     const mau = (v) => (v > 0 ? 'n mau' : 'n');
 
     $('linhas').innerHTML = lista.map((s) => `<tr><td>${new Date(s.data).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
-      <td>${txt(s.titulo)}</td><td>${txt(s.tipo)}</td><td>${txt(s.cenario)}</td><td>${txt(nomeRede(s.rede))}</td><td>${txt(CAMADAS[s.camada] || s.camada)}</td>
+      <td>${txt(s.titulo)}</td><td>${txt(s.tipo)}</td><td>${CONFIG.cenario(s)}</td><td>${txt(nomeRede(s.rede))}</td><td>${txt(CAMADAS[s.camada] || s.camada)}</td>
       <td class="n">${num(s.arranque_s)} s</td><td class="${mau(s.paragens)}">${num(s.paragens, 0)}</td><td class="${mau(s.parado_s)}">${num(s.parado_s)} s</td>
       <td class="n">${num(s.mudancas, 0)}</td><td class="n">${[s.reacao_s, s.reacao_ecra_s].map((v) => (v === null || v === undefined ? '' : num(v) + ' s')).join(' e ')}</td>
       <td class="n">${num(s.bitrate_medio_kbps / 1000, 2)} Mbit/s</td><td class="n">${num(s.vmaf_medio, 0)}</td>
