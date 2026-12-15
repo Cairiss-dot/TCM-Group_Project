@@ -8,19 +8,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/estilo.css?v=45">
+  <link rel="stylesheet" href="css/estilo.css?v=46">
 </head>
 <body data-vista="catalogo">
 
   <div class="abertura" id="abertura" aria-hidden="true"><span class="logo-n">N</span></div>
 
-  <nav class="lateral" aria-label="Navegação principal">
+  <nav class="lateral" aria-label="Atalhos">
     <a class="logo-n" href="#catalogo" aria-label="Nunca Parar, catálogo">N</a>
-    <a class="lateral__item" href="#catalogo" data-para="catalogo" aria-label="Catálogo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
-    <a class="lateral__item" href="#player" data-para="player" aria-label="Player"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a>
-    <a class="lateral__item" href="resultados.html" data-para="resultados" aria-label="Resultados"><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg></a>
-    <a class="lateral__item" href="como-funciona.html" data-para="como" aria-label="Como funciona"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></a>
+    <a class="lateral__item" href="#testes" aria-label="Vídeos de teste"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M4 15h16M9 5v4m6-4v4M9 15v4m6-4v4"/></svg></a>
+    <a class="lateral__item" href="#series" aria-label="Séries & cenas"><svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM8 3l4 5 4-5"/></svg></a>
+    <a class="lateral__item" href="#natureza" aria-label="Natureza & animação"><svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 2-3 6 7zM17 7h.01"/></svg></a>
+    <button class="lateral__item lateral__fim" popovertarget="notificacoes" aria-label="Notificações"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button>
+    <a class="lateral__item" href="#definicoes" aria-label="Definições do teste"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9M15.5 4.5v5M8.5 14.5v5"/></svg></a>
   </nav>
+  <div class="balao balao--notificacoes" id="notificacoes" popover><b>Notificações</b><p>Não tens notificações novas.</p></div>
+  <div class="balao balao--perfil" id="perfil" popover><b>Convidado</b><p>As contas chegam em breve.</p>
+    <button class="botao-principal" disabled>Criar conta</button><button class="botao-secundario" disabled>Iniciar sessão</button></div>
 
   <header class="cabecalho">
     <nav class="menu" aria-label="Páginas">
@@ -31,12 +35,13 @@
       <a href="como-funciona.html" data-para="como">Como funciona</a>
     </nav>
     <div class="cabecalho__acoes">
-      <input class="pesquisa" id="pesquisa" type="search" placeholder="Pesquisar vídeos (T1 a T6)" aria-label="Pesquisar vídeos">
+      <input class="pesquisa" id="pesquisa" type="search" placeholder="Pesquisar vídeos" aria-label="Pesquisar vídeos">
       <span class="indicador-rede" data-estado="boa" id="indicador-rede">Rede boa</span>
       <label class="interruptor">
         <span>Modo poupança</span>
         <input type="checkbox" id="modo-poupanca" role="switch">
       </label>
+      <button class="perfil" popovertarget="perfil" aria-label="Perfil"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></button>
     </div>
   </header>
 
@@ -54,14 +59,23 @@
         </div>
       </div>
     </section>
-    <section aria-labelledby="titulo-grelha">
+    <section id="testes" aria-labelledby="titulo-grelha">
       <div class="seccao__topo">
         <h2 id="titulo-grelha">Vídeos de teste (T1 a T6)</h2>
         <span>Clica num vídeo para o abrir no Player</span>
       </div>
       <ul class="grelha" id="grelha"></ul>
-      <p class="vazio-pesquisa" id="pesquisa-vazia" hidden>Nenhum vídeo corresponde à pesquisa.</p>
     </section>
+    <section id="series">
+      <div class="seccao__topo"><h2>Séries & cenas para streaming</h2><span>Em breve</span></div>
+      <ul class="grelha"></ul>
+    </section>
+    <section id="natureza">
+      <div class="seccao__topo"><h2>Natureza & animação</h2><span>Em breve</span></div>
+      <ul class="grelha"></ul>
+    </section>
+    <p class="vazio-pesquisa" id="pesquisa-vazia" hidden>Nenhum vídeo corresponde à pesquisa.</p>
+    <p class="creditos">Os títulos "Em breve" são exemplos, sem reprodução. Imagens dos filmes Sintel, Tears of Steel e Caminandes, da Blender Foundation (CC BY 3.0).</p>
   </main>
 
   <!-- ===== Player ===== -->
@@ -98,7 +112,7 @@
               <option value="auto">Auto</option>
             </select>
           </label>
-          <button class="botao" id="botao-painel" aria-label="Mostrar ou esconder o estado da transmissão" aria-controls="painel" aria-expanded="true">
+          <button class="botao" id="botao-painel" aria-label="Mostrar ou esconder as estatísticas" aria-expanded="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h4V9H4v10zm6 0h4V5h-4v14zm6 0h4v-7h-4v7z"/></svg>
           </button>
           <button class="botao" id="botao-ecra" aria-label="Ecrã inteiro">
@@ -163,7 +177,7 @@
       </div>
     </section>
 
-    <section class="cartao-bloco painel__teste" aria-label="Condições do teste">
+    <section class="cartao-bloco painel__teste" id="definicoes" aria-label="Condições do teste">
       <div class="cartao-bloco__topo"><h2>Teste</h2><span>Rede simulada e codec</span></div>
       <label>Camada
         <select id="camada">
@@ -199,13 +213,13 @@
     else { sessionStorage.setItem('np-abertura', '1'); setTimeout(() => document.getElementById('abertura').remove(), 1400); }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.mediaplayer.min.js"></script>
-  <script src="js/config.js?v=45"></script>
-  <script src="js/rede.js?v=45"></script>
-  <script src="js/player.js?v=45"></script>
-  <script src="js/painel.js?v=45"></script>
-  <script src="js/avisos.js?v=45"></script>
-  <script src="js/poupanca.js?v=45"></script>
-  <script src="js/metricas.js?v=45"></script>
-  <script src="js/catalogo.js?v=45"></script>
+  <script src="js/config.js?v=46"></script>
+  <script src="js/rede.js?v=46"></script>
+  <script src="js/player.js?v=46"></script>
+  <script src="js/painel.js?v=46"></script>
+  <script src="js/avisos.js?v=46"></script>
+  <script src="js/poupanca.js?v=46"></script>
+  <script src="js/metricas.js?v=46"></script>
+  <script src="js/catalogo.js?v=46"></script>
 </body>
 </html>

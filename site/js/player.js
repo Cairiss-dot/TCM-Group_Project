@@ -135,7 +135,8 @@
   };
   ['play', 'pause', 'emptied'].forEach((e) => video.addEventListener(e, atualizarIcone));
   atualizarIcone();
-  botao.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
+  // Clicar no próprio vídeo faz o mesmo que o botão.
+  [botao, video].forEach((el) => el.addEventListener('click', () => (video.paused ? video.play() : video.pause())));
 
   // ===== Barra de progresso com o buffer =====
   // Código predefinido do browser: video.buffered diz que partes já foram descarregadas.
@@ -177,8 +178,7 @@
   $('botao-ecra').addEventListener('click', () =>
     (document.fullscreenElement ? document.exitFullscreen() : document.querySelector('.leitor__video').requestFullscreen()));
   $('botao-painel').addEventListener('click', (e) => {
-    const painel = $('painel');
-    painel.hidden = !painel.hidden;
-    e.currentTarget.setAttribute('aria-expanded', String(!painel.hidden));
+    const escondido = document.body.classList.toggle('sem-estatisticas');
+    e.currentTarget.setAttribute('aria-expanded', String(!escondido));
   });
 })();

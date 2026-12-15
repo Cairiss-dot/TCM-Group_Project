@@ -24,6 +24,20 @@
     return li;
   };
 
+  // ===== Vídeos de exemplo ("Em breve") =====
+  // Código criado por nós: só enchem o catálogo, como numa plataforma comercial; não abrem no player
+  // nem entram nos testes. Cada linha é [imagem, título, género, duração].
+  const EXEMPLOS = {
+    series: [['E1', 'A Cidade ao Entardecer', 'Fantasia', '48 min'], ['E2', 'Código Néon', 'Ficção científica', '52 min'], ['E3', 'A Oficina', 'Drama', '45 min'],
+      ['E4', 'O Último Robô', 'Ação', '1 h 38 min'], ['E5', 'Cristais do Abismo', 'Aventura', '50 min'], ['E6', 'Asas de Fogo', 'Fantasia', '1 h 24 min']],
+    natureza: [['E7', 'Montanhas Geladas', 'Documentário', '58 min'], ['E8', 'Floresta de Bambu', 'Natureza', '42 min'], ['E9', 'Depois da Chuva', 'Animação', '12 min'],
+      ['E10', 'Planetas Vizinhos', 'Documentário', '55 min'], ['E11', 'Vida no Deserto', 'Natureza', '46 min'], ['E12', 'À Beira do Penhasco', 'Animação', '15 min']],
+  };
+  for (const [id, lista] of Object.entries(EXEMPLOS)) document.querySelector(`#${id} .grelha`).innerHTML = lista.map(([img, titulo, genero, duracao]) =>
+    `<li class="cartao"><div><span class="cartao__capa"><img class="cartao__imagem" alt="" loading="lazy" src="img/${img}.jpg">
+      <span class="etiqueta etiqueta--cinza">Em breve</span><span class="cartao__duracao">${duracao}</span></span>
+      <span class="cartao__texto"><b>${titulo}</b><small>${genero}</small></span></div></li>`).join('');
+
   // ===== Recomendação conforme a rede =====
   // Código criado por nós: o débito que cada vídeo precisa para boa qualidade é o primeiro degrau
   // com VMAF de 80 ou mais (medido em ferramentas/medir-qualidade.sh), mais o áudio. Com o débito
@@ -38,19 +52,29 @@
   // Código criado por nós: uma só página; o endereço diz o que se vê. Ao voltar ao catálogo o vídeo pára.
   const rota = () => {
     const pedido = location.hash.slice(1);
-    const item = NP.catalogo.find((i) => i.id === pedido) || (pedido === 'player' && (NP.item || NP.catalogo[0]));
+    const item = NP.catalogo.find((i) => i.id === pedido) || (['player', 'definicoes'].includes(pedido) && (NP.item || NP.catalogo[0]));
     document.body.dataset.vista = item ? 'player' : 'catalogo';
-    if (!item) return NP.video.pause();
+    // Os atalhos da barra lateral descem até à secção pedida; os outros endereços abrem no topo.
+    const seccao = ['testes', 'series', 'natureza', 'definicoes'].includes(pedido) && $(pedido);
+    const descer = () => seccao ? seccao.scrollIntoView({ behavior: 'smooth' }) : scrollTo({ top: 0 });
+    // As definições do teste podem estar escondidas pelo botão das barras do player.
+    if (pedido === 'definicoes' && document.body.classList.contains('sem-estatisticas')) $('botao-painel').click();
+    if (!item) { NP.video.pause(); return descer(); }
     if (NP.item !== item) NP.carregar(item);
     for (const li of seguir.children) li.hidden = li.item === item;
-    scrollTo({ top: 0 });
+    descer();
   };
 
-  // Código criado por nós: a pesquisa filtra a grelha pelo título, pelo tipo e pela descrição.
+  // Código criado por nós: a pesquisa filtra todos os cartões pelo texto e esconde as secções sem resultados.
   $('pesquisa').addEventListener('input', (e) => {
     const termo = e.target.value.trim().toLowerCase();
-    for (const li of grelha.children) li.hidden = !`${li.item.titulo} ${li.item.tipo} ${li.item.tipoNome}`.toLowerCase().includes(termo);
-    $('pesquisa-vazia').hidden = [...grelha.children].some((li) => !li.hidden);
+    const seccoes = ['testes', 'series', 'natureza'].map($);
+    for (const s of seccoes) {
+      const lista = [...s.querySelectorAll('.cartao')];
+      for (const li of lista) li.hidden = !li.textContent.toLowerCase().includes(termo);
+      s.hidden = lista.every((li) => li.hidden);
+    }
+    $('pesquisa-vazia').hidden = seccoes.some((s) => !s.hidden);
   });
 
   fetch(CONFIG.catalogo)

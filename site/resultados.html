@@ -8,17 +8,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/estilo.css?v=45">
+  <link rel="stylesheet" href="css/estilo.css?v=46">
 </head>
 <body data-vista="resultados">
 
-  <nav class="lateral" aria-label="Navegação principal">
+  <nav class="lateral" aria-label="Atalhos">
     <a class="logo-n" href="index.html#catalogo" aria-label="Nunca Parar, catálogo">N</a>
-    <a class="lateral__item" href="index.html#catalogo" data-para="catalogo" aria-label="Catálogo"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
-    <a class="lateral__item" href="index.html#player" data-para="player" aria-label="Player"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a>
-    <a class="lateral__item" href="resultados.html" data-para="resultados" aria-label="Resultados"><svg viewBox="0 0 24 24"><path d="M5 20V10m7 10V4m7 16v-7"/></svg></a>
-    <a class="lateral__item" href="como-funciona.html" data-para="como" aria-label="Como funciona"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></a>
+    <a class="lateral__item" href="index.html#testes" aria-label="Vídeos de teste"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M4 15h16M9 5v4m6-4v4M9 15v4m6-4v4"/></svg></a>
+    <a class="lateral__item" href="index.html#series" aria-label="Séries & cenas"><svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM8 3l4 5 4-5"/></svg></a>
+    <a class="lateral__item" href="index.html#natureza" aria-label="Natureza & animação"><svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 2-3 6 7zM17 7h.01"/></svg></a>
+    <button class="lateral__item lateral__fim" popovertarget="notificacoes" aria-label="Notificações"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></button>
+    <a class="lateral__item" href="index.html#definicoes" aria-label="Definições do teste"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9M15.5 4.5v5M8.5 14.5v5"/></svg></a>
   </nav>
+  <div class="balao balao--notificacoes" id="notificacoes" popover><b>Notificações</b><p>Não tens notificações novas.</p></div>
+  <div class="balao balao--perfil" id="perfil" popover><b>Convidado</b><p>As contas chegam em breve.</p>
+    <button class="botao-principal" disabled>Criar conta</button><button class="botao-secundario" disabled>Iniciar sessão</button></div>
 
   <header class="cabecalho">
     <nav class="menu" aria-label="Páginas">
@@ -27,6 +31,7 @@
       <a href="resultados.html" data-para="resultados">Resultados</a>
       <a href="como-funciona.html" data-para="como">Como funciona</a>
     </nav>
+    <div class="cabecalho__acoes"><button class="perfil" popovertarget="perfil" aria-label="Perfil"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></button></div>
   </header>
 
   <main class="resultados">
@@ -127,7 +132,7 @@
     <a href="como-funciona.html" data-para="como"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Como funciona</a>
   </nav>
 
-  <script src="js/config.js?v=45"></script>
-  <script src="js/resultados.js?v=45"></script>
+  <script src="js/config.js?v=46"></script>
+  <script src="js/resultados.js?v=46"></script>
 </body>
 </html>
