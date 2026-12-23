@@ -101,7 +101,7 @@
     if (NP.poupanca && !s.poupanca) { s.poupanca = true; cenario(); }
     const avanco = video.currentTime - anterior, passou = agora() - quando;
     anterior = video.currentTime; quando = agora();
-    if (video.paused || video.ended || video.seeking || s.arranque_s === null || avanco < 0 || passou > 3) return;
+    if (video.paused || video.ended || (video.seeking && !NP.aReparar) || s.arranque_s === null || avanco < 0 || passou > 3) return;
     const perdido = passou - avanco;
     if (comecou && perdido > 0.25) {
       if (!aParar) { s.paragens++; NP.paragens = s.paragens; }

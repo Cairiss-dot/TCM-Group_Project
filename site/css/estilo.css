@@ -81,6 +81,9 @@ select option { background: var(--cartao); color: var(--texto); }
 .indicador-rede[data-estado="media"] { color: #b45309; background: #fffbeb; }
 .indicador-rede[data-estado="fraca"] { color: var(--fraca); background: #fff1f2; }
 .interruptor { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 6px 0 12px; border-radius: 999px; border: 1px solid var(--borda); background: var(--caixa); font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .9); cursor: pointer; white-space: nowrap; }
+.interruptor span { display: inline-block; }
+.interruptor span::first-letter { text-transform: uppercase; }
+.interruptor i { font-style: normal; }
 .interruptor input { appearance: none; width: 34px; height: 20px; margin: 0; border-radius: 999px; background: rgba(255, 255, 255, .25); position: relative; cursor: pointer; transition: background .2s; }
 .interruptor input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; }
 .interruptor input:checked { background: var(--acento); }
@@ -150,6 +153,10 @@ select option { background: var(--cartao); color: var(--texto); }
 .leitor__video { position: relative; aspect-ratio: 16 / 9; max-height: var(--video-a); width: min(100%, calc(var(--video-a) * 16 / 9)); margin: 0 auto; background: var(--video); border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px; overflow: hidden; container-type: inline-size; }
 .leitor__video video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; cursor: pointer; }
 .leitor__vazio { position: absolute; inset: 0; display: grid; place-items: center; color: var(--texto-suave); }
+/* Sem imagem: explica que só há som. Os cliques passam para o vídeo (pausa e play). */
+.leitor__audio { align-content: center; gap: 6px; padding: 0 20px 40px; text-align: center; background: var(--video); pointer-events: none; }
+.leitor__audio svg { width: 44px; height: 44px; fill: var(--acento-claro); }
+.leitor__audio b { font-size: 18px; color: var(--texto); }
 .leitor__degrau { position: absolute; top: 12px; right: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(0, 0, 0, .55); font-family: var(--letra-numeros); font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .9); }
 
 .controlos { position: absolute; inset: auto 0 0; padding: 14px 14px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); }
@@ -292,14 +299,14 @@ select option { background: var(--cartao); color: var(--texto); }
 @media (max-width: 820px) {
   :root { --margem: 16px; --lateral-l: 0px; --cabecalho-a: 60px; --video-a: calc(100dvh - var(--cabecalho-a) - 64px); }
   body { padding-bottom: 72px; }
-  .lateral, .menu a:not(.menu__voltar), .pesquisa, .interruptor span, .destaque .botao-secundario, .seccao__topo span { display: none; }
+  .lateral, .menu a:not(.menu__voltar), .pesquisa, .interruptor i, .destaque .botao-secundario, .seccao__topo span { display: none; }
   .menu::before { content: "N"; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(160deg, #fff, #e0e7ff); color: var(--acento); font-weight: 800; }
   [data-vista="catalogo"] .indicador-rede { display: inline-flex; }
   /* No player, o link para o catálogo toma o lugar do N, para caber tudo no cabeçalho. */
   [data-vista="player"] .menu::before { display: none; }
   .cabecalho, .cabecalho__acoes { gap: 8px; }
   .indicador-rede { font-size: 12px; height: 26px; padding: 0 10px; }
-  .interruptor { padding: 0 4px; border: 0; background: none; }
+  .interruptor { padding: 0; border: 0; background: none; flex-direction: column; gap: 2px; font-size: 10px; line-height: 1; }
   .separadores { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 20; inset: auto 0 0; height: 64px; background: var(--cartao); border-top: 1px solid var(--linha); }
   .separadores a { display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 10px; font-weight: 600; text-decoration: none; color: var(--texto-fraco); }
   [data-vista="catalogo"] .separadores [data-para="catalogo"], [data-vista="player"] .separadores [data-para="player"],

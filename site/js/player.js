@@ -96,6 +96,17 @@
     recarregar();
   });
 
+  // ===== Buraco no buffer depois de um pedido abandonado =====
+  // Código predefinido do dash.js: quando a rede cai, desiste do segment pesado que estava a chegar;
+  // mas pede logo o seguinte e deixa 2 s por preencher, e o vídeo ficava preso nesse buraco.
+  // Código criado por nós: procurar o mesmo instante mantém o que já está no buffer e volta a pedir o que falta.
+  player.on(dashjs.MediaPlayer.events.FRAGMENT_LOADING_ABANDONED, ({ mediaType }) => {
+    if (mediaType !== 'video' || video.paused) return;
+    NP.aReparar = true; // o tempo desta reparação conta como parado nas métricas
+    video.addEventListener('seeked', () => { NP.aReparar = false; }, { once: true });
+    player.seek(video.currentTime);
+  });
+
   // ===== Modo só áudio automático (RF6) =====
   // Código criado por nós: em Auto, se o débito nem chega para o degrau mais baixo e o buffer
   // está a acabar, passa a pedir só o áudio; volta ao vídeo quando o débito der 2,5 vezes esse degrau.

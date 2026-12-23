@@ -62,7 +62,7 @@
       'p-vmaf': q ? `${num(q.vmaf)} de 100` : NP.soAudio ? 'sem vídeo' : 'não medida',
       'p-debito': debito ? mbits(debito) : 'a medir',
       'p-buffer': num(buffer) + ' s',
-      'p-modo': NP.modoManual ? 'Manual' : 'Auto (BOLA)',
+      'p-modo': NP.modoManual || $('qualidade').value === 'audio' ? 'Manual' : 'Auto (BOLA)',
       'p-paragens': String(NP.paragens || 0),
       'c-original': mbits(original),
       'c-atual': mbits(kbps),
@@ -74,7 +74,10 @@
     // Código criado por nós: a barra do buffer (cheia com o buffer alvo) e a etiqueta do degrau no vídeo.
     $('p-buffer-linha').style.setProperty('--b', Math.min(1, buffer / CONFIG.bufferS));
     $('etiqueta-degrau').hidden = false;
-    $('etiqueta-degrau').textContent = `${nome}, ${NP.poupanca ? 'Poupança' : NP.modoManual ? 'Manual' : 'Automático'}`;
+    $('etiqueta-degrau').textContent = `${nome}, ${NP.poupanca ? 'Poupança' : NP.modoManual || $('qualidade').value === 'audio' ? 'Manual' : 'Automático'}`;
+    // Código criado por nós: sem imagem, o ecrã explica porquê, para não parecer uma avaria.
+    $('video-audio').hidden = !NP.soAudio;
+    $('video-audio-texto').textContent = $('qualidade').value === 'audio' ? 'Escolheste ouvir sem imagem.' : 'A rede não chega para a imagem. O vídeo volta quando ela melhorar.';
 
     document.dispatchEvent(new CustomEvent('np:estado', { detail: { debito, buffer, kbps, nome, vmaf: q && q.vmaf } }));
     if (!NP.video.paused) historico = [...historico, { kbps, debito }].slice(-CONFIG.graficoJanelaS);

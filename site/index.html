@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="css/estilo.css?v=46">
+  <link rel="stylesheet" href="css/estilo.css?v=47">
 </head>
 <body data-vista="catalogo">
 
@@ -38,7 +38,7 @@
       <input class="pesquisa" id="pesquisa" type="search" placeholder="Pesquisar vídeos" aria-label="Pesquisar vídeos">
       <span class="indicador-rede" data-estado="boa" id="indicador-rede">Rede boa</span>
       <label class="interruptor">
-        <span>Modo poupança</span>
+        <span><i>Modo </i>poupança</span>
         <input type="checkbox" id="modo-poupanca" role="switch">
       </label>
       <button class="perfil" popovertarget="perfil" aria-label="Perfil"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></button>
@@ -86,6 +86,10 @@
       <div class="leitor__video">
         <video id="video" playsinline></video>
         <div class="leitor__vazio" id="video-vazio">Escolhe um vídeo do catálogo</div>
+        <div class="leitor__vazio leitor__audio" id="video-audio" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+          <b>Só áudio</b><span id="video-audio-texto"></span>
+        </div>
         <span class="leitor__degrau" id="etiqueta-degrau" hidden></span>
 
         <div class="aviso" id="aviso" role="status" hidden>
@@ -213,13 +217,13 @@
     else { sessionStorage.setItem('np-abertura', '1'); setTimeout(() => document.getElementById('abertura').remove(), 1400); }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.mediaplayer.min.js"></script>
-  <script src="js/config.js?v=46"></script>
-  <script src="js/rede.js?v=46"></script>
-  <script src="js/player.js?v=46"></script>
-  <script src="js/painel.js?v=46"></script>
-  <script src="js/avisos.js?v=46"></script>
-  <script src="js/poupanca.js?v=46"></script>
-  <script src="js/metricas.js?v=46"></script>
-  <script src="js/catalogo.js?v=46"></script>
+  <script src="js/config.js?v=47"></script>
+  <script src="js/rede.js?v=47"></script>
+  <script src="js/player.js?v=47"></script>
+  <script src="js/painel.js?v=47"></script>
+  <script src="js/avisos.js?v=47"></script>
+  <script src="js/poupanca.js?v=47"></script>
+  <script src="js/metricas.js?v=47"></script>
+  <script src="js/catalogo.js?v=47"></script>
 </body>
 </html>
