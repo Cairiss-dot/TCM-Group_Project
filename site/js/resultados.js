@@ -57,7 +57,8 @@
   // Código criado por nós: sessões sem repetidos (pelo id), as mais recentes primeiro.
   const ler = (url) => fetch(url).then((r) => (r.ok ? r.json() : [])).catch(() => []);
   Promise.all([ler(CONFIG.api), ler('dados/testes.json')]).then(([bd, repo]) => {
-    todas = [...new Map([...repo, ...bd, ...locais].map((s) => [s.id, s])).values()].sort((a, b) => b.data.localeCompare(a.data));
+    todas = [...new Map([...repo, ...bd, ...locais].map((s) => [s.id, s])).values()]
+      .filter((s) => !CONFIG.sessoesOcultas.includes(s.id)).sort((a, b) => b.data.localeCompare(a.data));
     mostrar();
   });
   FILTROS.forEach((id) => $(id).addEventListener('change', mostrar));

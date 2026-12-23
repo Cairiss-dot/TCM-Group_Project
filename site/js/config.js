@@ -4,6 +4,8 @@
 window.CONFIG = {
   catalogo: 'catalogo.json',
   api: 'api/sessoes',          // base de dados comum das sessões de teste (função da Vercel)
+  // Sessões de 23 de dezembro feitas num browser embutido, que não corria bem: não contam nem aparecem nos Resultados.
+  sessoesOcultas: ['my06crfz', 'my06egvi', 'my06gov8', 'my06i2p4', 'my06j2l3'],
   guardarIntervaloMs: 10000,   // a sessão em curso é guardada e enviada de 10 em 10 s
   versaoMedia: 3,              // aumentar quando os vídeos forem codificados de novo (miniaturas em cache)
   estrategiaAbr: 'abrDynamic', // débito no arranque, buffer (BOLA) depois: relatório MS1, ponto 6
